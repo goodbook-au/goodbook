@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Mark in Greek, read aloud: Good Book</title><meta name="description" content="Hear the Gospel of Mark read aloud in Greek and follow every word on the page, with the English beneath each verse."><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&display=swap"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css"><script src="/site.js"></script></head><body><nav class="site" aria-label="Site"><a href="/">Good Book</a><a href="/jonah/">Jonah</a><a href="/mark/" aria-current="page">Mark</a></nav>
+<style>
+html{scroll-padding:80px 0 150px}body{padding-bottom:110px}
+.bar{position:sticky;top:0;z-index:2;background:#ffe39a;color:#06262b;display:flex;align-items:center;gap:8px;padding:6px max(5vw,16px)}
+.bar button,.bar select{border:1.5px solid #06262b;color:#06262b}.bar select{font-size:19px;font-weight:700}.bar .step{width:44px;padding:0;font-size:22px;line-height:1}
+#en{margin-left:auto}#en[aria-pressed=true]{background:#06262b;color:#fff3cf}
+.read{max-width:760px;margin:auto;padding:28px max(5vw,16px) 40px}
+.read h1{margin:0 0 4px}.read .sub{color:#c3dad6;margin-bottom:26px}
+.l{margin:0 -12px 12px;padding:6px 12px 8px;border-radius:8px;scroll-margin:80px 0 150px}.l.on{background:#12444a}
+.g{font-size:clamp(23px,3.4vw,27px);line-height:1.6}
+.g button{display:inline;min-height:0;border:0;padding:1px 2px;border-radius:4px;line-height:inherit}
+.g button:hover{background:#1b5055}.g .sel{box-shadow:inset 0 -3px #ff8d6b}.g .now{background:#ffe39a!important;color:#06262b}
+.g[dir=rtl]{font-family:"Frank Ruhl Libre","SBL Hebrew","Times New Roman",serif;font-size:clamp(27px,4vw,32px);line-height:1.75}.g[dir=rtl] .vn{padding:6px 2px 6px 6px;font-family:"Gentium Book Plus",serif;font-size:27px}[lang=he]{font-family:"Frank Ruhl Libre","SBL Hebrew","Times New Roman",serif}.sub[lang=he]{font-size:22px}.r{opacity:.8;font-size:15px}
+.first{white-space:nowrap}
+.g .vn{color:#ffe39a;padding:6px 6px 6px 2px}.vn sup{font-size:.62em;font-weight:700;line-height:0;vertical-align:.55em}
+.e{color:#c3dad6;font-size:17px;line-height:1.5;margin:2px 0 0 2px}.noen .e{display:none}
+.notes{border-top:1px solid #2a5a5e;margin-top:32px;padding-top:14px;font-size:16px}.notes h2{font-size:20px;margin:0 0 6px}
+.turn{display:flex;justify-content:space-between;gap:12px;margin-top:32px}
+#dock{position:fixed;inset:auto 0 0;z-index:3}
+#w{background:#fff3cf;color:#06262b;padding:12px max(5vw,16px);display:flex;gap:16px;align-items:flex-start;justify-content:space-between;font-size:17px;line-height:1.45}#w[hidden]{display:none}#w b{font-size:24px}#w small{font-size:15px}
+#w button{border-color:#06262b;flex:none}
+.play{background:#06262b;border-top:1px solid #2a5a5e;display:flex;align-items:center;gap:10px;padding:10px max(5vw,16px) max(10px,env(safe-area-inset-bottom))}
+#pp{min-width:92px;background:#ffe39a;color:#06262b;font-weight:700}#pp:disabled{opacity:.5}
+#ref{flex:1;font-size:18px;line-height:1.25}.play label{display:flex;gap:8px;align-items:center}
+@media(max-width:480px){.play label span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+</style>
+<div class="bar" role="group" aria-label="Chapter and display"><button class="step" id="pc" aria-label="Previous chapter">‹</button><select id="cs" aria-label="Chapter"></select><button class="step" id="nc" aria-label="Next chapter">›</button><button id="en" aria-pressed="true">English</button></div>
+<main class="read"><h1 id="t">Mark 1</h1><p class="sub" lang="grc">Κατὰ Μᾶρκον</p><p id="s" role="status"></p><div id="v"></div>
+<div class="turn"><button id="pb">Previous chapter</button><button id="nb">Next chapter</button></div>
+<footer><p>Press a verse number to listen from that verse. Tap any Greek word for its meaning.</p>
+<p>The voice is computer generated, in Erasmian pronunciation, and word highlighting is approximate. Meanings are dictionary meanings, so check them against the context.</p>
+<p>The English is a translation in its own right and sometimes follows different manuscripts from this Greek text.</p>
+<p>Greek text: <a href="https://github.com/LogosBible/SBLGNT">SBL Greek New Testament</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, © 2010 Society of Biblical Literature and Logos Bible Software. Parsing: <a href="https://github.com/morphgnt/sblgnt">MorphGNT</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, reworded into plain labels. Meanings: Dodson Greek Lexicon, public domain, with some added. English: <a href="https://berean.bible">Berean Standard Bible</a>, public domain; the shorter ending is translated for this page.</p></footer></main>
+<div id="dock"><div id="w" hidden><div id="wt" aria-live="polite"></div><button id="wx">Close</button></div>
+<div class="play" role="group" aria-label="Audio"><button id="pp" disabled>Play</button><div id="ref"></div><label><span>Speed</span><select id="sp" aria-label="Reading speed"><option value="0.75">Slower</option><option value="1">Normal</option></select></label></div></div>
+<script>{
+const BOOK={"slug": "mark", "name": "Mark", "lang": "grc", "dir": "ltr", "chapters": 16, "notes": {"1": "Verse 1 in this Greek text does not have “the Son of God”, which many other manuscripts include and the English follows. In verse 41 the Greek reads ὀργισθείς, “being angry”. The English follows the other reading, “moved with compassion”.", "7": "Verse 16 is not in this Greek text; the earliest manuscripts leave it out.", "9": "Verses 44 and 46 are not in this Greek text; the earliest manuscripts leave them out.", "11": "Verse 26 is not in this Greek text; the earliest manuscripts leave it out.", "15": "Verse 28 is not in this Greek text; the earliest manuscripts leave it out.", "16": "The earliest manuscripts end at verse 8. The shorter ending and verses 9 to 20 are included because this Greek edition prints them, in double brackets."}},BOOKS=[["jonah", "Jonah", 4], ["mark", "Mark", 16]],LAST=BOOK.chapters,NOTE=BOOK.notes,$=i=>document.getElementById(i),a=new Audio(),esc=GB.esc;
+const get=k=>{try{return JSON.parse(localStorage.getItem(BOOK.slug+'-'+k))}catch{return null}},put=(k,v)=>{try{localStorage.setItem(BOOK.slug+'-'+k,JSON.stringify(v))}catch{}};
+// L: verses of this chapter. at: current verse. seek: the next Play starts at the top of that verse.
+let L=[],ch=0,at=0,seek=true,raf=0,url='',ready=false;
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const name=l=>l.v==='short'?'shorter ending':'verse '+l.v,ref=l=>l.v==='short'?`${BOOK.name} ${ch}, shorter ending`:`${BOOK.name} ${ch}:${l.v}`;
+const mark=(i,follow)=>{document.querySelectorAll('.on,.now').forEach(e=>e.classList.remove('on','now'));at=i;put('v'+ch,i);$('ref').textContent=ref(L[i]);const e=$('l'+i);e.classList.add('on');
+if(follow){const r=e.getBoundingClientRect(),low=innerHeight-$('dock').offsetHeight;if(r.top<60||r.bottom>low)e.scrollIntoView({block:r.height>low-80?'start':'center',behavior:calm.matches?'auto':'smooth'})}};
+const tick=()=>{const t=a.currentTime;let n=at;while(n+1<L.length&&t>=L[n+1].t[0]-.05)n++;if(n!==at)mark(n,true);
+const l=L[at];let k=-1;if(t<=l.end)l.t.forEach((s,j)=>{if(t>=s)k=j});document.querySelectorAll(`#l${at} [data-w]`).forEach((b,j)=>b.classList.toggle('now',j===k));
+if(!a.paused)raf=requestAnimationFrame(tick)};
+const play=()=>{if(seek){a.currentTime=L[at].t[0];seek=false;mark(at,true)}a.playbackRate=+$('sp').value;a.play().catch(e=>{if(e.name!=='AbortError')$('ref').textContent='The audio could not play in this browser.'})};
+a.onplay=()=>{$('pp').textContent='Pause';cancelAnimationFrame(raf);tick()};
+a.onpause=()=>{$('pp').textContent='Play';cancelAnimationFrame(raf)};
+a.onended=()=>{mark(0);seek=true};
+$('pp').onclick=()=>a.paused?play():a.pause();
+$('sp').onchange=()=>{a.playbackRate=+$('sp').value;GB.put('speed',$('sp').value)};
+const word=(i,j,b)=>{const w=L[i].w[j],h=w[4]??GB.hint(w[2]);document.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+$('wt').innerHTML=`<b lang="${BOOK.lang}">${esc(w[0].replace(/[(),.;·—⟦⟧׃־]/g,''))}</b> &nbsp;${esc(w[3])}<br><small>from <span lang="${BOOK.lang}">${esc(w[1])}</span>: ${esc(w[2])}${h?'. '+esc(h):''}</small>`;$('w').hidden=false};
+const shut=()=>{$('w').hidden=true;document.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'))};
+$('wx').onclick=shut;addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
+$('v').onclick=e=>{const p=e.target.closest('[data-p]'),b=e.target.closest('[data-w]');
+if(p&&ready){const i=+p.dataset.p;if(i===at&&!a.paused)return a.pause();at=i;seek=true;play()}
+if(b){const[i,j]=b.dataset.w.split(',').map(Number);word(i,j,b)}};
+const go=n=>{if(n>=1&&n<=LAST)location.hash='ch-'+n};
+$('cs').innerHTML=BOOKS.map(([s,n,c])=>`<optgroup label="${n}">${Array.from({length:c},(_,i)=>`<option value="${s===BOOK.slug?i+1:`/${s}/#ch-${i+1}`}">${n} ${i+1}</option>`).join('')}</optgroup>`).join('');
+$('cs').onchange=()=>{const v=$('cs').value;if(v[0]==='/'){location.href=v;$('cs').value=ch}else go(+v)};$('pc').onclick=$('pb').onclick=()=>go(ch-1);$('nc').onclick=$('nb').onclick=()=>go(ch+1);
+const load=async()=>{const m=/^#ch-(\d+)$/.exec(location.hash),n=Math.min(LAST,Math.max(1,m?+m[1]:get('ch')||1));if(n===ch)return;
+a.pause();shut();ch=n;L=[];ready=false;seek=true;put('ch',n);GB.put('last',{u:`/${BOOK.slug}/#ch-${n}`,n:BOOK.name+' '+n});const f='ch'+String(n).padStart(2,'0');
+$('t').textContent=BOOK.name+' '+n;$('cs').value=n;$('pc').disabled=n===1;$('nc').disabled=n===LAST;$('pb').hidden=n===1;$('nb').hidden=n===LAST;
+$('v').innerHTML='';$('pp').disabled=true;$('ref').textContent='';$('s').textContent='Loading the text…';
+try{const r=await fetch(f+'.json');if(!r.ok)throw 0;const d=await r.json();if(ch!==n)return;L=d;
+const sp=w=>w[0].endsWith('־')?'':' ';   // words joined by a maqqef stay together
+const W=(i,j,w)=>`<button data-w="${i},${j}">${esc(w[0])}</button>`;
+$('v').innerHTML=L.map((l,i)=>`<div class="l" id="l${i}"><div class="g" lang="${BOOK.lang}" dir="${BOOK.dir}"><span class="first"><button class="vn" lang="en" data-p="${i}" aria-label="Listen from ${name(l)}"><sup>${l.v==='short'?'Shorter ending':l.v}</sup></button>${W(i,0,l.w[0])}</span>${sp(l.w[0])}${l.w.slice(1).map((w,j)=>W(i,j+1,w)+sp(w)).join('')}</div><p class="e">${l.r?`<span class="r">(${l.r})</span> `:''}${esc(l.e)}</p></div>`).join('')+(NOTE[n]?`<section class="notes"><h2>Notes on the text</h2><p>${NOTE[n]}</p></section>`:'');
+$('s').textContent='';at=Math.min(get('v'+n)||0,L.length-1);if(at)$('l'+at).scrollIntoView({block:'center'});
+const q=await fetch(f+'.mp3');if(!q.ok)throw 0;const R=q.body.getReader(),B=[];let got=0;for(;;){const{done,value}=await R.read();if(ch!==n)return R.cancel();if(done)break;B.push(value);got+=value.length;$('ref').textContent=`Loading audio, ${(got/1048576).toFixed(1)} MB`}
+if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob(B,{type:'audio/mpeg'}));
+await new Promise((ok,no)=>{a.onloadedmetadata=ok;a.onerror=no;a.src=url});if(ch!==n)return;
+ready=true;$('pp').disabled=false;$('ref').textContent=ref(L[at])
+}catch(e){if(ch===n){if(L.length)$('ref').textContent='The audio could not load. Refresh to try again.';else $('s').textContent='This chapter could not load. Check your connection and refresh the page.'}}};
+const english=v=>{$('en').ariaPressed=v;document.body.classList.toggle('noen',!v)};
+english(GB.get('english')!==false);$('en').onclick=()=>{const v=$('en').ariaPressed!=='true';english(v);GB.put('english',v)};
+if(GB.get('speed')==='1')$('sp').value='1';
+addEventListener('hashchange',()=>{scrollTo(0,0);load()});load();
+}</script>
+</body></html>

@@ -1,0 +1,14 @@
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:dark;background:#0b3539;color:#f3f1e4;font:17px/1.6 "Gentium Book Plus",Gentium,"Palatino Linotype",serif}
+a{color:#ffe39a}p{margin:0 0 12px;max-width:68ch}
+.site{background:#06262b;display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;padding:6px max(5vw,16px)}
+.site a{color:#f3f1e4;text-decoration:none;min-height:44px;display:flex;align-items:center}.site a:first-child{font-size:22px;font-weight:700;color:#ffe39a;margin-right:auto}
+.site a:hover,.site a[aria-current]{text-decoration:underline;text-underline-offset:5px}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 10px}h2{font-size:30px;line-height:1.15;margin:44px 0 12px}h3{font-size:21px;margin:24px 0 8px}
+.wrap{max-width:1000px;margin:auto;padding:clamp(24px,4vw,44px) max(5vw,16px) 60px}
+button,select{font:inherit;min-height:44px;border-radius:6px;cursor:pointer}
+button{padding:6px 16px;border:1.5px solid #ffe39a;background:none;color:inherit}button.main{background:#ffe39a;color:#06262b}button:disabled{cursor:default}
+select{border:1.5px solid #ffe39a;background:#fff3cf;color:#06262b;color-scheme:light;padding:0 10px;max-width:100%}
+:focus-visible{outline:3px solid #ff8d6b;outline-offset:2px}
+.soft{color:#c3dad6}
+footer{border-top:1px solid #2a5a5e;margin-top:48px;padding-top:18px;color:#c3dad6;font-size:15px}
