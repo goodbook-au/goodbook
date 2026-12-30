@@ -4,6 +4,7 @@ header{padding-block:12px}
 .intro{padding-block:clamp(48px,10vw,112px) clamp(56px,9vw,96px)}
 .intro h1{font-size:clamp(40px,7.4vw,76px);letter-spacing:-.035em;line-height:1.02;max-width:13ch}
 .intro p{font-size:clamp(18px,2.2vw,21px);color:var(--soft);margin:24px 0 0;max-width:46ch}
+.intro .cont{font-size:17px;color:var(--ink);margin-top:20px}.cont a{display:inline-flex;align-items:center;min-height:44px;font-weight:500}.cont[hidden]{display:none}
 .books{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:56px clamp(40px,7vw,88px)}
 .book{border-top:2px solid var(--ink);padding-top:20px}
 .open{font-size:clamp(25px,3.2vw,31px);line-height:1.45;margin:0 0 28px}.open[lang=he]{font-size:clamp(29px,3.7vw,36px);line-height:1.25}
@@ -13,7 +14,8 @@ header{padding-block:12px}
 @media(min-width:800px){.open{height:48px}}
 </style>
 <div class="wrap"><header><a class="brand" href="/" aria-label="Home"><span lang="grc">Καλὸν Βιβλίον</span><span lang="he" dir="rtl">סֵפֶר טוֹב</span></a></header>
-<main><div class="intro"><h1>Hear the Bible in its original language</h1><p>Follow the Hebrew or Greek as it is read aloud, with the English beneath each verse. Free, with no sign up.</p></div>
+<main><div class="intro"><h1>Hear the Bible in its original language</h1><p>Follow the Hebrew or Greek as it is read aloud, with the English beneath each verse. Free, with no sign up.</p><p class="cont" id="cont" hidden><a></a></p>
+<script>{const l=GB.get('last'),c=document.getElementById('cont');if(l&&/^\/\w+\/#ch-\d+$/.test(l.u)){c.firstChild.href=l.u;c.firstChild.textContent='Continue reading '+l.n;c.hidden=false}}</script></div>
 <div class="books"><section class="book"><p class="open" lang="he" dir="rtl">וַיְהִי דְּבַר־יְהוָה אֶל־יוֹנָה</p><h2>Jonah</h2><p class="in">4 chapters in Hebrew</p><nav class="chs" aria-label="Chapters of Jonah"><a href="/jonah/#ch-1" aria-label="Jonah chapter 1">1</a><a href="/jonah/#ch-2" aria-label="Jonah chapter 2">2</a><a href="/jonah/#ch-3" aria-label="Jonah chapter 3">3</a><a href="/jonah/#ch-4" aria-label="Jonah chapter 4">4</a></nav></section><section class="book"><p class="open" lang="grc" dir="ltr">Ἀρχὴ τοῦ εὐαγγελίου</p><h2>Mark</h2><p class="in">16 chapters in Greek</p><nav class="chs" aria-label="Chapters of Mark"><a href="/mark/#ch-1" aria-label="Mark chapter 1">1</a><a href="/mark/#ch-2" aria-label="Mark chapter 2">2</a><a href="/mark/#ch-3" aria-label="Mark chapter 3">3</a><a href="/mark/#ch-4" aria-label="Mark chapter 4">4</a><a href="/mark/#ch-5" aria-label="Mark chapter 5">5</a><a href="/mark/#ch-6" aria-label="Mark chapter 6">6</a><a href="/mark/#ch-7" aria-label="Mark chapter 7">7</a><a href="/mark/#ch-8" aria-label="Mark chapter 8">8</a><a href="/mark/#ch-9" aria-label="Mark chapter 9">9</a><a href="/mark/#ch-10" aria-label="Mark chapter 10">10</a><a href="/mark/#ch-11" aria-label="Mark chapter 11">11</a><a href="/mark/#ch-12" aria-label="Mark chapter 12">12</a><a href="/mark/#ch-13" aria-label="Mark chapter 13">13</a><a href="/mark/#ch-14" aria-label="Mark chapter 14">14</a><a href="/mark/#ch-15" aria-label="Mark chapter 15">15</a><a href="/mark/#ch-16" aria-label="Mark chapter 16">16</a></nav></section></div></main>
 <footer><p>The voice is computer generated. Text sources and licences are credited at the foot of each book. More books are planned.</p></footer></div>
 </body></html>

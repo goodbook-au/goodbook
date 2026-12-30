@@ -18,9 +18,11 @@ select{appearance:none;padding:0 32px 0 14px;background:no-repeat right 12px cen
 .g button{display:inline;min-height:0;padding:1px 2px;border-radius:5px;line-height:inherit}
 .g .sel{box-shadow:inset 0 -2px var(--ink)}.g .now{background:var(--mark)!important;color:#14161a}
 .first{white-space:nowrap}
-.g .vn{position:relative;z-index:1;color:var(--ink);padding:6px 6px 6px 2px;font-family:var(--ui);font-size:24px}.g[dir=rtl] .vn{padding:6px 2px 6px 6px}/* a finger-sized target around the small number */.vn::after{content:"";position:absolute;inset:-8px -5px -8px -24px}.g[dir=rtl] .vn::after{inset:-8px -24px -8px -5px}.vn sup{font-size:.56em;font-weight:600;line-height:0;vertical-align:.6em}
+.g .vn{position:relative;z-index:1;color:var(--ink);padding:6px 11px 6px 2px;font-family:var(--ui);font-size:24px}.g[dir=rtl] .vn{padding:6px 2px 6px 6px}/* a finger-sized target around the small number */.vn::after{content:"";position:absolute;inset:-8px -5px -8px -24px}.g[dir=rtl] .vn::after{inset:-8px -24px -8px -5px}.vn sup{font-size:.56em;font-weight:600;line-height:0;vertical-align:.6em}
 .e{color:var(--soft);font-size:17px;line-height:1.5;margin:4px 0 0 2px}.noen .e{display:none}.r{font-size:14px}
-.notes{border-top:1px solid var(--line);margin-top:48px;padding-top:20px;font-size:16px}.notes h2{font-size:18px;margin:0 0 8px;letter-spacing:-.01em}
+.tip,.top{color:var(--soft);font-size:16px;margin:0 0 24px}.top{border-left:2px solid var(--line);padding-left:14px}.sub:has(~.tip:not([hidden])){margin-bottom:20px}
+.nt{font-size:15px;line-height:1.5}.nt summary{display:inline-flex;align-items:center;min-height:44px;margin:-4px 0 -8px 2px;padding-right:12px;cursor:pointer;list-style:none;text-decoration:underline;text-decoration-color:var(--soft);text-underline-offset:3px}.nt summary::-webkit-details-marker{display:none}.nt p{margin:2px 0 4px 2px}
+.skip{position:fixed;z-index:4;top:8px;left:8px;background:var(--ink);color:var(--bg);padding:0 18px}.skip:not(:focus){transform:translateY(-80px)}
 .turn{display:flex;justify-content:space-between;gap:12px;margin-top:40px}.turn button{background:var(--wash);padding:0 20px;font-weight:500}
 #dock{position:fixed;z-index:3;inset:auto 12px max(12px,env(safe-area-inset-bottom));max-width:560px;margin:auto;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shade)}
 #w{padding:16px 14px 14px 20px;display:flex;gap:12px;align-items:flex-start;justify-content:space-between;border-bottom:1px solid var(--line);line-height:1.4}#w[hidden]{display:none}
@@ -32,8 +34,9 @@ button{touch-action:manipulation}@media(hover:hover){.step:hover:enabled,.pick s
 @media(max-width:560px){.bar>div{grid-template-columns:auto 1fr auto;padding-inline:16px;gap:4px}.bar .step{display:none}.pick{justify-content:center}.brand[lang=grc]{white-space:normal;width:62px;font-size:16px;line-height:1.1}}
 @media(prefers-reduced-motion:reduce){#en i,#en i::after{transition:none}}
 </style>
+<button class="skip" id="sk">Skip to player</button>
 <div class="bar"><div><a class="brand" href="/" lang="he" aria-label="Home">סֵפֶר טוֹב</a><div class="pick"><button class="step" id="pc" aria-label="Previous chapter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><select id="cs" aria-label="Book and chapter"></select><button class="step" id="nc" aria-label="Next chapter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div><button id="en" aria-pressed="true">English<i aria-hidden="true"></i></button></div></div>
-<main class="read"><h1 id="t">Jonah 1</h1><p class="sub" lang="he">יוֹנָה</p><p id="s" role="status"></p><div id="v"></div>
+<main class="read"><h1 id="t">Jonah 1</h1><p class="sub" lang="he">יוֹנָה</p><p class="tip" id="tip" hidden>Tap a verse number to listen from there, or a word for its meaning.</p><p id="s" role="status"></p><div id="v"></div>
 <div class="turn"><button id="pb">Previous chapter</button><button id="nb">Next chapter</button></div>
 <footer><p>Tap a verse number to listen from that verse. Tap any Hebrew word for its meaning, or to listen from that word.</p>
 <p>The voice is computer generated, in the Sephardic pronunciation taught in many colleges, and will not sound like a native reader. Meanings are dictionary meanings, so check them against the context.</p>
@@ -42,7 +45,7 @@ button{touch-action:manipulation}@media(hover:hover){.step:hover:enabled,.pick s
 <div id="dock"><div id="w" hidden><div id="wt" aria-live="polite"></div><button id="wp" aria-label="Listen from this word"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.500z"/></svg></button><button id="wx" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div class="play" role="group" aria-label="Audio"><button id="pp" aria-label="Play" disabled><svg class="a" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.500z"/></svg><svg class="b" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button><button id="ref"></button><select id="sp" aria-label="Reading speed"><option value="0.75">Slower</option><option value="1">Normal</option></select></div></div>
 <script>{
-const BOOK={"slug": "jonah", "name": "Jonah", "lang": "he", "dir": "rtl", "chapters": 4, "notes": {"1": "The divine name יְהוָה is read aloud as Adonai, “the Lord”, following the long Jewish custom that the vowel marks reflect. The chant marks have been left out so the vowels are easier to read.", "2": "Hebrew Bibles begin chapter 2 one verse earlier than English Bibles. Verse 1 here is 1:17 in English, and each verse after it is one number higher than in English. The English number is shown in brackets."}},BOOKS=[["jonah", "Jonah", 4], ["mark", "Mark", 16]],LAST=BOOK.chapters,NOTE=BOOK.notes,$=i=>document.getElementById(i),a=new Audio(),esc=GB.esc;
+const BOOK={"slug": "jonah", "name": "Jonah", "lang": "he", "dir": "rtl", "chapters": 4, "notes": {"1": [["1", "Note", "The divine name יְהוָה is read aloud as Adonai, “the Lord”, following the long Jewish custom that the vowel marks reflect. The chant marks have been left out so the vowels are easier to read."]], "2": [["top", "", "Hebrew Bibles begin chapter 2 one verse earlier than English Bibles. Verse 1 here is 1:17 in English, and each verse after it is one number higher than in English. The English number is shown in brackets."]]}},BOOKS=[["jonah", "Jonah", 4], ["mark", "Mark", 16]],LAST=BOOK.chapters,NOTE=BOOK.notes,$=i=>document.getElementById(i),a=new Audio(),esc=GB.esc;
 const get=k=>{try{return JSON.parse(localStorage.getItem(BOOK.slug+'-'+k))}catch{return null}},put=(k,v)=>{try{localStorage.setItem(BOOK.slug+'-'+k,JSON.stringify(v))}catch{}};
 // L: verses of this chapter. at: current verse. goal: where the audio has been asked to go, until it gets there.
 let picked=null,L=[],ch=0,at=0,goal=null,since=0,tried=0,raf=0,lit=null,follow=true,touched=0,moved=0;
@@ -74,14 +77,16 @@ a.onended=()=>{light(null);mark(0);goal=L[0].t[0]};
 a.onerror=()=>{goal??=L[at]?.t[0]??null;if(L.length)$('ref').textContent='The audio could not load. Tap play to try again.'};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!a.paused)tick()});
 for(const n of['touchmove','wheel'])addEventListener(n,()=>{follow=false;touched=performance.now()},{passive:true});
-$('ref').onclick=()=>{if(L.length)show(lit||$('l'+at),true)};
+$('ref').onclick=()=>{if(!L.length)return;show(lit||$('l'+at),true);if($('ref').matches(':focus-visible'))$('l'+at).querySelector('.vn').focus({preventScroll:true})};   // keyboard users land back in the text
+$('sk').onclick=()=>$('pp').focus();
+$('tip').hidden=!!GB.get('tapped');   // stays until the next visit, so the text does not jump
 $('pp').onclick=()=>{if(!a.paused)return a.pause();if(L.length){mark(at);show(lit||$('l'+at),true)}play()};
 $('sp').onchange=()=>{a.playbackRate=+$('sp').value;GB.put('speed',$('sp').value)};
 const word=(i,j,b)=>{picked=[i,j];const w=L[i].w[j],h=w[4]??GB.hint(w[2]);document.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
 $('wt').innerHTML=`<b lang="${BOOK.lang}">${esc(w[0].replace(/[(),.;·—⟦⟧׃־]/g,''))}</b> ${esc(w[3])}<small>from <span lang="${BOOK.lang}">${esc(w[1])}</span>: ${esc(w[2])}${h?'. '+esc(h):''}</small>`;$('w').hidden=false};
 const shut=()=>{$('w').hidden=true;document.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'))};
 $('wx').onclick=shut;$('wp').onclick=()=>from(...picked);addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
-$('v').onclick=e=>{const p=e.target.closest('[data-p]'),b=e.target.closest('[data-w]');
+$('v').onclick=e=>{const p=e.target.closest('[data-p]'),b=e.target.closest('[data-w]');if(p||b)GB.put('tapped',1);
 if(p)from(+p.dataset.p,0);
 if(b){const[i,j]=b.dataset.w.split(',').map(Number);word(i,j,b)}};
 const go=n=>{if(n>=1&&n<=LAST)location.hash='ch-'+n};
@@ -95,7 +100,9 @@ $('v').innerHTML='';$('pp').disabled=true;$('ref').textContent='';$('s').textCon
 try{const r=await fetch(f+'.json');if(!r.ok)throw 0;const d=await r.json();if(ch!==n)return;L=d;
 const sp=w=>w[0].endsWith('־')?'':' ';   // words joined by a maqqef stay together
 const W=(i,j,w)=>`<button data-w="${i},${j}">${esc(w[0])}</button>`;
-$('v').innerHTML=L.map((l,i)=>`<div class="l" id="l${i}"><div class="g" lang="${BOOK.lang}" dir="${BOOK.dir}"><span class="first"><button class="vn" lang="en" data-p="${i}" aria-label="Listen from ${name(l)}"><sup>${l.v==='short'?'Shorter ending':l.v}</sup></button>${W(i,0,l.w[0])}</span>${sp(l.w[0])}${l.w.slice(1).map((w,j)=>W(i,j+1,w)+sp(w)).join('')}</div><p class="e">${l.r?`<span class="r">(${l.r})</span> `:''}${esc(l.e)}</p></div>`).join('')+(NOTE[n]?`<section class="notes"><h2>Notes on the text</h2><p>${NOTE[n]}</p></section>`:'');
+// Notes are [verse they sit under, or 'top' for the whole chapter; label; text]
+const ns=NOTE[n]||[],nt=v=>ns.filter(x=>x[0]===String(v)).map(x=>`<details class="nt"><summary>${x[1]}</summary><p>${x[2]}</p></details>`).join('');
+$('v').innerHTML=ns.filter(x=>x[0]==='top').map(x=>`<p class="top">${x[2]}</p>`).join('')+L.map((l,i)=>`<div class="l" id="l${i}"><div class="g" lang="${BOOK.lang}" dir="${BOOK.dir}"><span class="first"><button class="vn" lang="en" data-p="${i}" aria-label="Listen from ${name(l)}"><sup>${l.v==='short'?'Shorter ending':l.v}</sup></button>${W(i,0,l.w[0])}</span>${sp(l.w[0])}${l.w.slice(1).map((w,j)=>W(i,j+1,w)+sp(w)).join('')}</div><p class="e">${l.r?`<span class="r">(${l.r})</span> `:''}${esc(l.e)}</p>${nt(l.v)}</div>`).join('');
 $('s').textContent='';at=Math.min(get('v'+n)||0,L.length-1);if(at)$('l'+at).scrollIntoView({block:'center'});goal=L[at].t[0];aim();say();$('pp').disabled=false
 }catch(e){if(ch===n){$('s').textContent='This chapter could not load. Check your connection and refresh the page.'}}};
 const english=v=>{$('en').ariaPressed=v;document.body.classList.toggle('noen',!v)};
