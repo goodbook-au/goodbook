@@ -42,7 +42,7 @@ button{touch-action:manipulation}@media(hover:hover){.step:hover:enabled,.pick s
 <footer><p>Tap a verse number to listen from that verse. Tap any Hebrew word for its meaning. The play button beside the meaning reads just that word, and the main one then carries on from there.</p>
 <p>The voice is computer generated, in the Sephardic pronunciation taught in many colleges, and will not sound like a native reader. The first meaning shown for a word is how the English translation puts it in that verse, so it may take in a neighbouring word. The dictionary meaning is below it.</p>
 <p>The English is a translation in its own right, so it will not match the Hebrew word for word.</p>
-<p>Hebrew text and parsing: original work of the <a href="https://github.com/openscriptures/morphhb">Open Scriptures Hebrew Bible</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, based on the Westminster Leningrad Codex, public domain. Chant marks are removed and the parsing is reworded into plain labels. Meanings were written for this page. English: <a href="https://berean.bible">Berean Standard Bible</a>, public domain, with its word tables for the meaning in each verse.</p></footer></main>
+<p>Hebrew text and parsing: original work of the <a href="https://github.com/openscriptures/morphhb">Open Scriptures Hebrew Bible</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, based on the Westminster Leningrad Codex, public domain. Chant marks are removed and the parsing is reworded into plain labels. Meanings were written for this page. English: <a href="https://berean.bible">Berean Standard Bible</a>, public domain, with its word tables for the meaning in each verse. Sound: Kokoro voice, sharpened with <a href="https://github.com/ysharma3501/LavaSR">LavaSR</a>, both Apache 2.0.</p></footer></main>
 <div id="dock"><div id="w" hidden><div id="wt" aria-live="polite"></div><button id="wp" aria-label="Hear this word"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.500z"/></svg></button><button id="wx" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div class="play" role="group" aria-label="Audio"><button id="pp" aria-label="Play" disabled><svg class="a" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.500z"/></svg><svg class="b" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button><button id="ref"></button><button id="rp" aria-pressed="false" aria-label="Repeat this verse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg></button><select id="sp" aria-label="Reading speed"><option value="0.75">Slower</option><option value="1">Normal</option></select></div></div>
 <script>{
@@ -65,9 +65,9 @@ const show=(e,force)=>{const now=performance.now();if(!force){if(!follow&&now-to
 else{follow=true;$('ref').classList.remove('away');if(seen(e))return}
 moved=now;const v=$('l'+at),fits=v.offsetHeight<innerHeight-$('dock').offsetHeight-110;(fits?v:e).scrollIntoView({block:fits?'center':'start',behavior:calm.matches||Math.abs(e.getBoundingClientRect().top)>innerHeight*2?'auto':'smooth'})};
 // Each verse is its own small file, cut by pages.py, and plays from its beginning. iPhones are unreliable at jumping about in one long file
-// and at reporting where they are in it, so nothing here ever asks for a jump. The mp3 is 64 kbit/s: 8000 bytes a second in 192 byte frames.
+// and at reporting where they are in it, so nothing here ever asks for a jump. The mp3 is 128 kbit/s: 16000 bytes a second in 384 byte frames.
 // The next verses are also fetched into memory, for a smooth join and for starting part way through a verse.
-const SEC=8000,FRAME=192,cut=t=>Math.max(0,Math.floor(t*SEC/FRAME))*FRAME,head=i=>cut(L[i].t[0]-.07),tail=i=>cut(i+1<L.length?L[i+1].t[0]-.1:L[i].end+.4),link=i=>`v/${file}-${String(i+1).padStart(3,'0')}.mp3`;
+const DATA='a2/',SEC=16000,FRAME=384,cut=t=>Math.max(0,Math.floor(t*SEC/FRAME))*FRAME,head=i=>cut(L[i].t[0]-.07),tail=i=>cut(i+1<L.length?L[i+1].t[0]-.1:L[i].end+.4),link=i=>`${DATA}v/${file}-${String(i+1).padStart(3,'0')}.mp3`;
 let memory=true;   // false once this browser refuses to play audio from memory
 const grab=i=>{if(!memory||i>=L.length)return Promise.resolve();if(parts[i])return parts[i].wait;const p=parts[i]={buf:null},mine=parts;
 p.wait=(async()=>{try{const r=await fetch(link(i));if(!r.ok)throw Error(r.status);p.buf=await r.arrayBuffer()}catch(e){delete mine[i];throw e}})();p.wait.catch(()=>{});return p.wait};
@@ -77,7 +77,7 @@ let running=false,seenC=0,seenAt=0,stirred=false,peak=0,rest=0;
 const began=()=>{if(!on||!clip||running)return;running=true;rest=peak;seenC=a.currentTime;seenAt=performance.now();say();tick()};
 const pos=()=>{const c=a.currentTime,now=performance.now();if(c!==seenC){seenC=c;seenAt=now;stirred=true}
 const idle=(now-seenAt)/1000;return peak=Math.max(peak,stirred?c+(running?idle*a.playbackRate:0):running&&idle>.4?rest+idle*a.playbackRate:c)};
-const paint=()=>{if(!on||!clip||!running)return;const p=pos();if(p>clip.secs+(clip.one&&!clip.url?0:.6))return next();   // in case the phone never says the clip ended
+const paint=()=>{if(!on||!clip||!running)return;const p=pos();if(p>clip.secs+.6)return next();   // in case the phone never says the clip ended
 const t=clip.base+p+.03,l=L[clip.i];let k=-1;if(t<=l.end+.03)while(k+1<l.t.length&&t>=l.t[k+1])k++;if(clip.one)k=clip.j;
 if((light(k<0?null:$('l'+clip.i).querySelector(`[data-w="${clip.i},${k}"]`))||!follow)&&lit)show(lit)};
 const tick=()=>{cancelAnimationFrame(raf);paint();if(on)raf=requestAnimationFrame(tick)};
@@ -85,18 +85,13 @@ const stop=()=>{on=running=false;job++;a.pause();cancelAnimationFrame(raf);if(cl
 const fail=m=>{const e=pend||[at,0];stop();pend=e;held=[at,pend,lit];$('ref').textContent=m};   // Play will try the same place again
 const sound=()=>{const id=job;a.defaultPlaybackRate=a.playbackRate=+$('sp').value;a.play().then(()=>{if(id===job)began()},e=>{if(id===job&&on&&e.name!=='AbortError'&&!(e.name==='NotSupportedError'&&refused()))fail(e.name==='NotAllowedError'?'Tap play to listen.':'The audio could not play. Tap play to try again.')})};
 const start=(i,j,tapped,one)=>{job++;const old=clip?.url,b=parts[i]?.buf;on=true;running=false;pend=null;peak=0;stirred=false;mark(i);ui();
-if(memory&&b&&(j||!tapped)){const off=j?Math.max(0,cut(L[i].t[j]-.07)-head(i)):0,c=b.slice(off,one?spoken(i,j)-head(i):undefined);clip={i,j,one,base:(head(i)+off)/SEC,secs:c.byteLength/SEC,url:URL.createObjectURL(new Blob([c],{type:'audio/mpeg'}))}}
-else clip={i,j:one?j:0,one,base:head(i)/SEC,secs:((one?spoken(i,j):tail(i))-head(i))/SEC};
-a.muted=false;
-a.src=clip.url||link(i);if(old)URL.revokeObjectURL(old);if(one&&!clip.url&&j){peak=Math.max(0,cut(L[i].t[j]-.07)-head(i))/SEC;skipTo(peak)}sound();grab(i+1);grab(i+2);if(i>L.length-4&&ch<LAST){fetch(json(ch+1));fetch(`v/${json(ch+1).slice(0,-5)}-001.mp3`)}};   // have the next chapter ready
-// One word on its own. Play then carries on from that word.
-const spoken=(i,j)=>j+1<L[i].t.length?cut(L[i].t[j+1]+.03):tail(i);
-const single=async(i,j)=>{if(on)stop();const id=++job,b=$('l'+i).querySelector(`[data-w="${i},${j}"]`);
-if(memory&&!parts[i]?.buf)try{await grab(i)}catch{}
-if(id!==job)return;start(i,j,false,true);light(b);show(b,true)};
-// Where sound cannot be played from memory: the verse's file, silent until it has moved to the word, stopped by paint() after it.
-const skipTo=off=>{const id=job,clear=()=>{if(id===job)a.muted=false};a.muted=true;a.addEventListener('loadedmetadata',()=>{if(id!==job)return;a.addEventListener('seeked',clear,{once:true});setTimeout(clear,800);a.currentTime=off},{once:true})};
-const refused=()=>{if(!clip?.url)return false;memory=false;if(clip.one){const{i,j}=clip;stop();single(i,j);return true}start(clip.i,0,true);return true};
+if(one)clip={i,j,one,base:0,secs:5};   // a word's own recording; it stops when the file ends
+else if(memory&&b&&(j||!tapped)){const off=j?Math.max(0,cut(L[i].t[j]-.07)-head(i)):0,c=b.slice(off);clip={i,j,base:(head(i)+off)/SEC,secs:c.byteLength/SEC,url:URL.createObjectURL(new Blob([c],{type:'audio/mpeg'}))}}
+else clip={i,j:0,base:head(i)/SEC,secs:(tail(i)-head(i))/SEC};
+a.src=clip.url||(one?alone(i,j):link(i));if(old)URL.revokeObjectURL(old);sound();grab(i+1);grab(i+2);if(i>L.length-4&&ch<LAST){fetch(DATA+json(ch+1));fetch(`${DATA}v/${json(ch+1).slice(0,-5)}-001.mp3`)}};   // have the next chapter ready
+// One word on its own, from its own small file. Play then carries on from that word.
+const alone=(i,j)=>`${DATA}w/${L[i].s[j]}.mp3`,single=(i,j)=>{const b=$('l'+i).querySelector(`[data-w="${i},${j}"]`);if(on)stop();start(i,j,false,true);light(b);show(b,true)};
+const refused=()=>{if(!clip?.url)return false;memory=false;start(clip.i,0,true);return true};
 const again=()=>$('rp').ariaPressed==='true';
 const next=()=>{if(clip.one)return stop();const i=again()?clip.i:clip.i+1;if(i<L.length)return start(i,0);light(null);mark(0);pend=[0,0];stop();
 if(ch<LAST){onward=true;go(ch+1)}};   // carry on into the next chapter
@@ -119,7 +114,7 @@ $('tip').hidden=!!GB.get('tapped');   // stays until the next visit, so the text
 $('pp').onclick=()=>{if(on)return stop();if(!L.length)return;if(clip&&!pend){on=true;ui();mark(at);sound();tick()}else start(...(pend||[at,0]),true);show(lit||$('l'+at),true)};
 $('rp').onclick=()=>{const v=!again();$('rp').ariaPressed=v};
 $('sp').onchange=()=>{a.playbackRate=+$('sp').value;GB.put('speed',$('sp').value)};
-const word=(i,j,b)=>{picked=[i,j];grab(i);const w=L[i].w[j],h=w[4]??GB.hint(w[2]),q=L[i].c?.[j],c=q&&q!=='-'?q:'';   // c: what the word means in this verse, where the translation has a word for it
+const word=(i,j,b)=>{picked=[i,j];grab(i);fetch(alone(i,j)).catch(()=>{});const w=L[i].w[j],h=w[4]??GB.hint(w[2]),q=L[i].c?.[j],c=q&&q!=='-'?q:'';   // c: what the word means in this verse, where the translation has a word for it
 document.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
 $('wt').innerHTML=`<b lang="${BOOK.lang}">${esc(w[0].replace(/[(),.;·—⟦⟧׃־]/g,''))}</b> ${esc(c||w[3])}${c?`<small>Dictionary: <span lang="${BOOK.lang}">${esc(w[1])}</span>, ${esc(w[3])}</small>`:''}<small>${c?'':`from <span lang="${BOOK.lang}">${esc(w[1])}</span>: `}${esc(w[2][0].toUpperCase()===w[2][0]||!c?w[2]:w[2][0].toUpperCase()+w[2].slice(1))}${h?'. '+esc(h):''}</small>`;$('w').hidden=false};
 const shut=()=>{$('w').hidden=true;document.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'))};
@@ -136,7 +131,7 @@ if(n===ch){const i=want();if(i>=0){stop();light(null);mark(i);pend=[i,0];show($(
 stop();shut();ch=n;L=[];parts=[];clip=pend=lit=null;follow=true;put('ch',n);const f=json(n).slice(0,-5);
 $('t').textContent=BOOK.name+' '+n;$('cs').value=n;$('pc').disabled=n===1;$('nc').disabled=n===LAST;$('pb').hidden=n===1;$('nb').hidden=n===LAST;
 $('v').innerHTML='';$('pp').disabled=true;$('ref').textContent='';$('s').textContent='Loading the text…';file=f;
-try{const r=await fetch(f+'.json');if(!r.ok)throw 0;const d=await r.json();if(ch!==n)return;L=d;
+try{const r=await fetch(DATA+f+'.json');if(!r.ok)throw 0;const d=await r.json();if(ch!==n)return;L=d;
 const sp=w=>w[0].endsWith('־')?'':' ';   // words joined by a maqqef stay together
 const W=(i,j,w)=>`<button data-w="${i},${j}">${esc(w[0])}</button>`;
 // Notes are [verse they sit under, or 'top' for the whole chapter; label; text]
