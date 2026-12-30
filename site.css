@@ -6,7 +6,7 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--ui)}
 a{color:inherit;text-underline-offset:3px}p{margin:0 0 12px;max-width:62ch}
-h1,h2{margin:0;font-weight:600;letter-spacing:-.02em;line-height:1.1;text-wrap:balance}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.02em;line-height:1.1;text-wrap:balance}
 [lang=he]{font-family:var(--he)}[lang=grc]{font-family:var(--read);font-kerning:none;word-spacing:.12em}
 button,select{font:inherit;color:inherit;min-height:44px;border:0;background:none;border-radius:10px;cursor:pointer}button:disabled{cursor:default;opacity:.35}
 select option,select optgroup{background:var(--card);color:var(--ink)}
