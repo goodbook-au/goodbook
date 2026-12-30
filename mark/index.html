@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Mark in Greek, read aloud</title><meta name="description" content="Hear the Gospel of Mark read aloud in Greek and follow every word on the page, with the English beneath each verse."><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Frank+Ruhl+Libre:wght@400;500&family=Literata:opsz,wght@7..72,400;7..72,500&display=swap"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css"><script src="/site.js"></script></head><body>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Mark in Greek, read aloud</title><meta name="description" content="Hear the Gospel of Mark read aloud in Greek and follow every word on the page, with the English beneath each verse."><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://audio.goodbook.au" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Frank+Ruhl+Libre:wght@400;500&family=Literata:opsz,wght@7..72,400;7..72,500&display=swap"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css"><script src="/site.js"></script></head><body>
 <style>
 html{scroll-padding:84px 0 170px}body{padding-bottom:130px}
 .bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -67,7 +67,10 @@ moved=now;const v=$('l'+at),fits=v.offsetHeight<innerHeight-$('dock').offsetHeig
 // Each verse is its own small file, cut by pages.py, and plays from its beginning. iPhones are unreliable at jumping about in one long file
 // and at reporting where they are in it, so nothing here ever asks for a jump. The mp3 is 128 kbit/s: 16000 bytes a second in 384 byte frames.
 // The next verses are also fetched into memory, for a smooth join and for starting part way through a verse.
-const DATA='a2/',SEC=16000,FRAME=384,cut=t=>Math.max(0,Math.floor(t*SEC/FRAME))*FRAME,head=i=>cut(L[i].t[0]-.07),tail=i=>cut(i+1<L.length?L[i+1].t[0]-.1:L[i].end+.4),link=i=>`${DATA}v/${file}-${String(i+1).padStart(3,'0')}.mp3`;
+// The words come from this site; the sound comes from its own store (upload.py sends it there). Every sound request asks for the same permission
+// (crossOrigin), so a copy the browser has already saved always suits both the player and fetch.
+const DATA='a2/',SOUND=`https://audio.goodbook.au/${BOOK.slug}/${DATA}`,SEC=16000,FRAME=384,cut=t=>Math.max(0,Math.floor(t*SEC/FRAME))*FRAME,head=i=>cut(L[i].t[0]-.07),tail=i=>cut(i+1<L.length?L[i+1].t[0]-.1:L[i].end+.4),link=i=>`${SOUND}v/${file}-${String(i+1).padStart(3,'0')}.mp3`;
+a.crossOrigin='anonymous';
 let memory=true;   // false once this browser refuses to play audio from memory
 const grab=i=>{if(!memory||i>=L.length)return Promise.resolve();if(parts[i])return parts[i].wait;const p=parts[i]={buf:null},mine=parts;
 p.wait=(async()=>{try{const r=await fetch(link(i));if(!r.ok)throw Error(r.status);p.buf=await r.arrayBuffer()}catch(e){delete mine[i];throw e}})();p.wait.catch(()=>{});return p.wait};
@@ -88,9 +91,9 @@ const start=(i,j,tapped,one)=>{job++;const old=clip?.url,b=parts[i]?.buf;on=true
 if(one)clip={i,j,one,base:0,secs:5};   // a word's own recording; it stops when the file ends
 else if(memory&&b&&(j||!tapped)){const off=j?Math.max(0,cut(L[i].t[j]-.07)-head(i)):0,c=b.slice(off);clip={i,j,base:(head(i)+off)/SEC,secs:c.byteLength/SEC,url:URL.createObjectURL(new Blob([c],{type:'audio/mpeg'}))}}
 else clip={i,j:0,base:head(i)/SEC,secs:(tail(i)-head(i))/SEC};
-a.src=clip.url||(one?alone(i,j):link(i));if(old)URL.revokeObjectURL(old);sound();grab(i+1);grab(i+2);if(i>L.length-4&&ch<LAST){fetch(DATA+json(ch+1));fetch(`${DATA}v/${json(ch+1).slice(0,-5)}-001.mp3`)}};   // have the next chapter ready
+a.src=clip.url||(one?alone(i,j):link(i));if(old)URL.revokeObjectURL(old);sound();grab(i+1);grab(i+2);if(i>L.length-4&&ch<LAST){fetch(DATA+json(ch+1));fetch(`${SOUND}v/${json(ch+1).slice(0,-5)}-001.mp3`).catch(()=>{})}};   // have the next chapter ready
 // One word on its own, from its own small file. Play then carries on from that word.
-const alone=(i,j)=>`${DATA}w/${L[i].s[j]}.mp3`,single=(i,j)=>{const b=$('l'+i).querySelector(`[data-w="${i},${j}"]`);if(on)stop();start(i,j,false,true);light(b);show(b,true)};
+const alone=(i,j)=>`${SOUND}w/${L[i].s[j]}.mp3`,single=(i,j)=>{const b=$('l'+i).querySelector(`[data-w="${i},${j}"]`);if(on)stop();start(i,j,false,true);light(b);show(b,true)};
 const refused=()=>{if(!clip?.url)return false;memory=false;start(clip.i,0,true);return true};
 const again=()=>$('rp').ariaPressed==='true';
 const next=()=>{if(clip.one)return stop();const i=again()?clip.i:clip.i+1;if(i<L.length)return start(i,0);light(null);mark(0);pend=[0,0];stop();
