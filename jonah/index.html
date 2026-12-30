@@ -47,8 +47,9 @@ button{touch-action:manipulation}@media(hover:hover){.step:hover:enabled,.pick s
 <script>{
 const BOOK={"slug": "jonah", "name": "Jonah", "lang": "he", "dir": "rtl", "chapters": 4, "notes": {"1": [["1", "Note", "The divine name יְהוָה is read aloud as Adonai, “the Lord”, following the long Jewish custom that the vowel marks reflect. The chant marks have been left out so the vowels are easier to read."]], "2": [["top", "", "Hebrew Bibles begin chapter 2 one verse earlier than English Bibles. Verse 1 here is 1:17 in English, and each verse after it is one number higher than in English. The English number is shown in brackets."]]}},BOOKS=[["jonah", "Jonah", 4], ["mark", "Mark", 16]],LAST=BOOK.chapters,NOTE=BOOK.notes,$=i=>document.getElementById(i),a=new Audio(),esc=GB.esc;
 const get=k=>{try{return JSON.parse(localStorage.getItem(BOOK.slug+'-'+k))}catch{return null}},put=(k,v)=>{try{localStorage.setItem(BOOK.slug+'-'+k,JSON.stringify(v))}catch{}};
-// L: verses of this chapter. at: current verse. goal: where the audio has been asked to go, until it gets there.
-let picked=null,L=[],ch=0,at=0,goal=null,since=0,tried=0,raf=0,lit=null,follow=true,touched=0,moved=0,held=null,last=0;
+// L: verses of this chapter. at: current verse. on: the reader wants sound. clip: the piece of audio loaded now.
+// pend: [verse, word] where Play should start, or null to carry on with the clip. held: where it was paused.
+let picked=null,L=[],ch=0,at=0,on=false,clip=null,pend=null,held=null,job=0,file='',parts=[],raf=0,lit=null,follow=true,touched=0,moved=0;
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const name=l=>l.v==='short'?'shorter ending':'verse '+l.v,ref=l=>l.v==='short'?`${BOOK.name} ${ch}, shorter ending`:`${BOOK.name} ${ch}:${l.v}`;
 const say=()=>{if(L.length)$('ref').textContent=ref(L[at])};
@@ -58,39 +59,52 @@ const light=b=>{if(b===lit)return false;lit?.classList.remove('now');b?.classLis
 const seen=e=>{const r=e.getBoundingClientRect();return r.top>64&&r.bottom<innerHeight-$('dock').offsetHeight-16};
 const show=(e,force)=>{const now=performance.now();if(!force){if(!follow&&now-touched>5000)follow=true;$('ref').classList.toggle('away',!follow&&!seen(e));if(!follow||seen(e)||now-moved<700)return}
 else{follow=true;$('ref').classList.remove('away');if(seen(e))return}
-moved=now;const v=$('l'+at),fits=v.offsetHeight<innerHeight-$('dock').offsetHeight-110;(fits?v:e).scrollIntoView({block:fits?'center':'start',behavior:calm.matches?'auto':'smooth'})};
-const aim=()=>{if(goal!==null&&a.readyState){tried=performance.now();a.currentTime=goal}};
-// Phones can report the old position for a moment after a jump, ignore a jump made before playing, or go on saying they are still jumping.
-// So trust the position once it is where the audio should be by now, whatever else the phone reports, and never wait long.
-const arrived=()=>{if(goal===null)return true;if(!a.readyState)return false;const now=performance.now(),t=a.currentTime,late=t-goal,moving=t!==last;last=t;
-if(late>-.5&&late<.5+(now-tried)/1000&&(!a.seeking||moving&&late>0)||now-since>4000&&moving){goal=null;return true}
-if(!a.seeking&&now-tried>700)aim();return false};
-const paint=()=>{if(!L.length||!arrived())return;const t=a.currentTime+.03;let n=0;while(n+1<L.length&&t>=L[n+1].t[0])n++;if(n!==at)mark(n);
-const l=L[n];let k=-1;if(t<=l.end+.03)while(k+1<l.t.length&&t>=l.t[k+1])k++;
-if(light(k<0?null:$('l'+n).querySelector(`[data-w="${n},${k}"]`))&&lit)show(lit)};
-const tick=()=>{cancelAnimationFrame(raf);paint();if(!a.paused)raf=requestAnimationFrame(tick)};
-const play=()=>{if(a.error)a.load();since=performance.now();aim();a.playbackRate=a.defaultPlaybackRate=+$('sp').value;a.play().catch(e=>{if(e.name!=='AbortError')$('ref').textContent='The audio could not play. Tap play to try again.'})};
-const from=(i,j)=>{if(!L.length)return;goal=L[i].t[j];const b=$('l'+i).querySelector(`[data-w="${i},${j}"]`);mark(i);light(b);show(b,true);play()};
-a.preload='auto';a.onloadedmetadata=aim;a.ontimeupdate=a.onseeked=()=>{if(!a.paused)paint()};
-a.onplay=()=>{$('pp').dataset.on='';$('pp').ariaLabel='Pause';tick()};a.onplaying=()=>{since=performance.now();say();tick()};
-a.onwaiting=()=>{if(!a.paused)$('ref').textContent='Loading audio…'};
-a.onpause=()=>{held=[at,goal??a.currentTime,lit];delete $('pp').dataset.on;$('pp').ariaLabel='Play';cancelAnimationFrame(raf);$('ref').classList.remove('away');say()};
-a.onended=()=>{light(null);mark(0);goal=L[0].t[0];held=[0,goal,null]};
-a.onerror=()=>{goal??=L[at]?.t[0]??null;if(L.length)$('ref').textContent='The audio could not load. Tap play to try again.'};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!a.paused)tick()});
+moved=now;const v=$('l'+at),fits=v.offsetHeight<innerHeight-$('dock').offsetHeight-110;(fits?v:e).scrollIntoView({block:fits?'center':'start',behavior:calm.matches||Math.abs(e.getBoundingClientRect().top)>innerHeight*2?'auto':'smooth'})};
+// Each verse is its own small file, cut by pages.py, and plays from its beginning. iPhones are unreliable at jumping about in one long file
+// and at reporting where they are in it, so nothing here ever asks for a jump. The mp3 is 64 kbit/s: 8000 bytes a second in 192 byte frames.
+// The next verses are also fetched into memory, for a smooth join and for starting part way through a verse.
+const SEC=8000,FRAME=192,cut=t=>Math.max(0,Math.floor(t*SEC/FRAME))*FRAME,head=i=>cut(L[i].t[0]-.07),tail=i=>cut(i+1<L.length?L[i+1].t[0]-.1:L[i].end+.4),link=i=>`v/${file}-${String(i+1).padStart(3,'0')}.mp3`;
+let memory=true;   // false once this browser refuses to play audio from memory
+const grab=i=>{if(!memory||i>=L.length)return Promise.resolve();if(parts[i])return parts[i].wait;const p=parts[i]={buf:null},mine=parts;
+p.wait=(async()=>{try{const r=await fetch(link(i));if(!r.ok)throw Error(r.status);p.buf=await r.arrayBuffer()}catch(e){delete mine[i];throw e}})();p.wait.catch(()=>{});return p.wait};
+const ui=()=>{if(on)$('pp').dataset.on='';else delete $('pp').dataset.on;$('pp').ariaLabel=on?'Pause':'Play'};
+// The clock. Uses the player's position, but if that stops moving while sound is playing, counts the time itself.
+let running=false,seenC=0,seenAt=0,stirred=false,peak=0,rest=0;
+const began=()=>{if(!on||!clip||running)return;running=true;rest=peak;seenC=a.currentTime;seenAt=performance.now();say();tick()};
+const pos=()=>{const c=a.currentTime,now=performance.now();if(c!==seenC){seenC=c;seenAt=now;stirred=true}
+const idle=(now-seenAt)/1000;return peak=Math.max(peak,stirred?c+(running?idle*a.playbackRate:0):running&&idle>.4?rest+idle*a.playbackRate:c)};
+const paint=()=>{if(!on||!clip||!running)return;const p=pos();if(p>clip.secs+.6)return next();   // in case the phone never says the clip ended
+const t=clip.base+p+.03,l=L[clip.i];let k=-1;if(t<=l.end+.03)while(k+1<l.t.length&&t>=l.t[k+1])k++;
+if((light(k<0?null:$('l'+clip.i).querySelector(`[data-w="${clip.i},${k}"]`))||!follow)&&lit)show(lit)};
+const tick=()=>{cancelAnimationFrame(raf);paint();if(on)raf=requestAnimationFrame(tick)};
+const stop=()=>{on=running=false;job++;a.pause();cancelAnimationFrame(raf);held=[at,pend,lit];$('ref').classList.remove('away');ui();say()};
+const fail=m=>{const e=pend||[at,0];stop();pend=e;held=[at,pend,lit];$('ref').textContent=m};   // Play will try the same place again
+const sound=()=>{const id=job;a.defaultPlaybackRate=a.playbackRate=+$('sp').value;a.play().then(()=>{if(id===job)began()},e=>{if(id===job&&on&&e.name!=='AbortError'&&!(e.name==='NotSupportedError'&&refused()))fail(e.name==='NotAllowedError'?'Tap play to listen.':'The audio could not play. Tap play to try again.')})};
+const start=(i,j,tapped)=>{job++;const old=clip?.url,b=parts[i]?.buf;on=true;running=false;pend=null;peak=0;stirred=false;mark(i);ui();
+if(memory&&b&&(j||!tapped)){const off=j?Math.max(0,cut(L[i].t[j]-.07)-head(i)):0,c=b.slice(off);clip={i,j,base:(head(i)+off)/SEC,secs:c.byteLength/SEC,url:URL.createObjectURL(new Blob([c],{type:'audio/mpeg'}))}}
+else clip={i,j:0,base:head(i)/SEC,secs:(tail(i)-head(i))/SEC};
+a.src=clip.url||link(i);if(old)URL.revokeObjectURL(old);sound();grab(i+1);grab(i+2)};
+const refused=()=>{if(!clip?.url)return false;memory=false;start(clip.i,0,true);return true};
+const next=()=>{const i=clip.i+1;if(i<L.length)return start(i,0);light(null);mark(0);pend=[0,0];stop()};
+const from=(i,j)=>{if(!L.length)return;const b=$('l'+i).querySelector(`[data-w="${i},${j}"]`);start(i,j,true);light(b);show(b,true)};
+a.onwaiting=()=>{if(on&&!running)$('ref').textContent='Loading audio…'};a.onplaying=began;a.ontimeupdate=paint;a.onended=()=>{if(on&&clip&&running)next()};
+a.onpause=()=>{if(on&&running&&!a.ended)stop()};   // a call, or headphones taken out
+a.onplay=()=>{if(!on&&clip&&!pend){on=true;ui()}};   // the lock screen's own play button
+a.onerror=()=>{if(on&&clip&&!refused()){pend=[clip.i,0];fail('The audio could not play. Tap play to try again.')}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on)tick()});
 for(const n of['touchmove','wheel'])addEventListener(n,()=>{follow=false;touched=performance.now()},{passive:true});
 // While paused, Play starts from the verse on screen: scrolling away picks the first verse in view, scrolling back returns to the exact word.
 const near=i=>{const r=$('l'+i).getBoundingClientRect();return r.bottom>110&&r.top<innerHeight-$('dock').offsetHeight-60};
-const roam=()=>{if(follow)return;touched=performance.now();if(!a.paused||!L.length)return;
-if(held&&near(held[0])){if(at!==held[0]||lit!==held[2]){mark(held[0]);light(held[2]);goal=held[1]}return}
-if(near(at))return;let i=0;while(i<L.length-1&&$('l'+i).getBoundingClientRect().top<60)i++;light(null);mark(i);goal=L[i].t[0]};
+const roam=()=>{if(follow)return;touched=performance.now();if(on||!L.length)return;
+if(held&&near(held[0])){if(at!==held[0]||lit!==held[2]){mark(held[0]);light(held[2]);pend=held[1]}return}
+if(near(at))return;let i=0;while(i<L.length-1&&$('l'+i).getBoundingClientRect().top<60)i++;light(null);mark(i);pend=[i,0];grab(i)};
 let due=0;addEventListener('scroll',()=>{if(!due)due=requestAnimationFrame(()=>{due=0;roam()})},{passive:true});
 $('ref').onclick=()=>{if(!L.length)return;show(lit||$('l'+at),true);if($('ref').matches(':focus-visible'))$('l'+at).querySelector('.vn').focus({preventScroll:true})};   // keyboard users land back in the text
 $('sk').onclick=()=>$('pp').focus();
 $('tip').hidden=!!GB.get('tapped');   // stays until the next visit, so the text does not jump
-$('pp').onclick=()=>{if(!a.paused)return a.pause();if(L.length){mark(at);show(lit||$('l'+at),true)}play()};
+$('pp').onclick=()=>{if(on)return stop();if(!L.length)return;if(clip&&!pend){on=true;ui();mark(at);sound();tick()}else start(...(pend||[at,0]),true);show(lit||$('l'+at),true)};
 $('sp').onchange=()=>{a.playbackRate=+$('sp').value;GB.put('speed',$('sp').value)};
-const word=(i,j,b)=>{picked=[i,j];const w=L[i].w[j],h=w[4]??GB.hint(w[2]);document.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+const word=(i,j,b)=>{picked=[i,j];grab(i);const w=L[i].w[j],h=w[4]??GB.hint(w[2]);document.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
 $('wt').innerHTML=`<b lang="${BOOK.lang}">${esc(w[0].replace(/[(),.;·—⟦⟧׃־]/g,''))}</b> ${esc(w[3])}<small>from <span lang="${BOOK.lang}">${esc(w[1])}</span>: ${esc(w[2])}${h?'. '+esc(h):''}</small>`;$('w').hidden=false};
 const shut=()=>{$('w').hidden=true;document.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'))};
 $('wx').onclick=shut;$('wp').onclick=()=>from(...picked);addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
@@ -101,21 +115,25 @@ const go=n=>{if(n>=1&&n<=LAST)location.hash='ch-'+n};
 $('cs').innerHTML=BOOKS.map(([s,n,c])=>`<optgroup label="${n}">${Array.from({length:c},(_,i)=>`<option value="${s===BOOK.slug?i+1:`/${s}/#ch-${i+1}`}">${n} ${i+1}</option>`).join('')}</optgroup>`).join('');
 $('cs').onchange=()=>{const v=$('cs').value;if(v[0]==='/'){location.href=v;$('cs').value=ch}else go(+v)};$('pc').onclick=$('pb').onclick=()=>go(ch-1);$('nc').onclick=$('nb').onclick=()=>go(ch+1);
 const load=async()=>{const m=/^#ch-(\d+)$/.exec(location.hash),n=Math.min(LAST,Math.max(1,m?+m[1]:get('ch')||1));if(n===ch)return;
-a.pause();shut();ch=n;L=[];goal=lit=null;follow=true;put('ch',n);GB.put('last',{u:`/${BOOK.slug}/#ch-${n}`,n:BOOK.name+' '+n});const f='ch'+String(n).padStart(2,'0');
+stop();shut();ch=n;L=[];parts=[];clip=pend=lit=null;follow=true;put('ch',n);GB.put('last',{u:`/${BOOK.slug}/#ch-${n}`,n:BOOK.name+' '+n});const f='ch'+String(n).padStart(2,'0');
 $('t').textContent=BOOK.name+' '+n;$('cs').value=n;$('pc').disabled=n===1;$('nc').disabled=n===LAST;$('pb').hidden=n===1;$('nb').hidden=n===LAST;
-$('v').innerHTML='';$('pp').disabled=true;$('ref').textContent='';$('s').textContent='Loading the text…';a.src=f+'.mp3';   // streams, so listening can start before the whole chapter arrives
-
+$('v').innerHTML='';$('pp').disabled=true;$('ref').textContent='';$('s').textContent='Loading the text…';file=f;
 try{const r=await fetch(f+'.json');if(!r.ok)throw 0;const d=await r.json();if(ch!==n)return;L=d;
 const sp=w=>w[0].endsWith('־')?'':' ';   // words joined by a maqqef stay together
 const W=(i,j,w)=>`<button data-w="${i},${j}">${esc(w[0])}</button>`;
 // Notes are [verse they sit under, or 'top' for the whole chapter; label; text]
 const ns=NOTE[n]||[],nt=v=>ns.filter(x=>x[0]===String(v)).map(x=>`<details class="nt"><summary>${x[1]}</summary><p>${x[2]}</p></details>`).join('');
 $('v').innerHTML=ns.filter(x=>x[0]==='top').map(x=>`<p class="top">${x[2]}</p>`).join('')+L.map((l,i)=>`<div class="l" id="l${i}"><div class="g" lang="${BOOK.lang}" dir="${BOOK.dir}"><span class="first"><button class="vn" lang="en" data-p="${i}" aria-label="Listen from ${name(l)}"><sup>${l.v==='short'?'Shorter ending':l.v}</sup></button>${W(i,0,l.w[0])}</span>${sp(l.w[0])}${l.w.slice(1).map((w,j)=>W(i,j+1,w)+sp(w)).join('')}</div><p class="e">${l.r?`<span class="r">(${l.r})</span> `:''}${esc(l.e)}</p>${nt(l.v)}</div>`).join('');
-$('s').textContent='';at=Math.min(get('v'+n)||0,L.length-1);if(at)$('l'+at).scrollIntoView({block:'center'});goal=L[at].t[0];held=[at,goal,null];aim();say();$('pp').disabled=false
+$('s').textContent='';at=Math.min(get('v'+n)||0,L.length-1);if(at)$('l'+at).scrollIntoView({block:'center'});pend=[at,0];held=[at,pend,null];say();grab(at);$('pp').disabled=false
 }catch(e){if(ch===n){$('s').textContent='This chapter could not load. Check your connection and refresh the page.'}}};
 const english=v=>{$('en').ariaPressed=v;document.body.classList.toggle('noen',!v)};
 english(GB.get('english')!==false);$('en').onclick=()=>{const v=$('en').ariaPressed!=='true';english(v);GB.put('english',v)};
 if(GB.get('speed')==='1')$('sp').value='1';
+// Add ?check to the address to see what the phone's player reports, for finding faults on phones that cannot be tested here.
+if(/[?&]check\b/.test(location.search)){const o=document.createElement('pre'),ev=[];o.style.cssText='margin:0;padding:8px 14px;font:12px/1.35 monospace;white-space:pre-wrap';$('dock').prepend(o);
+for(const n of['play','playing','pause','ended','waiting','stalled','error'])a.addEventListener(n,()=>{ev.push(n);ev.splice(0,ev.length-6)});
+window.CHECK=()=>({i:clip?.i,base:clip?.base,ct:a.currentTime});
+setInterval(()=>o.textContent=`v5 on ${on} run ${running} clip ${clip?clip.i+1+' '+clip.secs.toFixed(1)+'s '+(clip.url?'memory':'file'):'-'}\nphone ${a.currentTime.toFixed(2)} ours ${peak.toFixed(2)} moved ${stirred} rate ${a.playbackRate}\nready ${a.readyState} paused ${a.paused} err ${a.error?.code??'-'} word ${lit?.dataset.w??'-'}\n${ev.join(' ')}`,300)}
 addEventListener('hashchange',()=>{scrollTo(0,0);load()});load();
 }</script>
 </body></html>
