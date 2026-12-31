@@ -11,3 +11,15 @@ const GB={
     return o.join(' ');
   }
 };
+// Feedback: an email that already says where the reader was and on what device. The reader sees all of it before sending.
+// Phones open their mail app. On computers an email link often does nothing, so a panel offers other ways.
+document.addEventListener('click',e=>{if(!e.target.closest?.('.fb button'))return;
+  const w=GB.where?.()||[],q=encodeURIComponent,to=['feedback','goodbook.au'].join('@'),su='Feedback'+(w[0]?': '+w[0].replace('Chapter: ',''):''),
+  tx=['What went wrong, or what would you like to see?','','','','These details help find the problem. Delete any you do not want to send.',...w,'Page: '+location.href,'Device: '+navigator.userAgent].join('\r\n'),
+  mail=`mailto:${to}?subject=${q(su)}&body=${q(tx)}`,d=document.createElement('dialog');
+  if(!d.showModal||matchMedia('(hover:none) and (pointer:coarse)').matches){location.href=mail;return}
+  d.className='fbd';d.setAttribute('aria-labelledby','fbh');
+  d.innerHTML=`<h2 id="fbh" tabindex="-1" autofocus>Send feedback</h2><p>Choose how to write your message.</p><a target="_blank" rel="noopener" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=${q(to)}&amp;su=${q(su)}&amp;body=${q(tx)}">Gmail</a><a target="_blank" rel="noopener" href="https://outlook.live.com/mail/0/deeplink/compose?to=${q(to)}&amp;subject=${q(su)}&amp;body=${q(tx)}">Outlook.com</a><a href="${GB.esc(mail)}">Email app on this computer</a><button class="cp">Copy the message and address</button><button class="no">Cancel</button>`;
+  d.onclick=x=>{const c=x.target;if(c.matches('.cp'))(navigator.clipboard?.writeText(`To: ${to}\r\nSubject: ${su}\r\n\r\n${tx}`)??Promise.reject()).then(()=>c.textContent='Copied. Paste it into an email.',()=>c.textContent='Could not copy. Please try another way.');
+    else if(c===d||c.matches('a,.no'))setTimeout(()=>d.close())};
+  d.onclose=()=>d.remove();document.body.append(d);d.showModal()});
