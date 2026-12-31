@@ -23,3 +23,11 @@ document.addEventListener('click',e=>{if(!e.target.closest?.('.fb button'))retur
   d.onclick=x=>{const c=x.target;if(c.matches('.cp'))(navigator.clipboard?.writeText(`To: ${to}\r\nSubject: ${su}\r\n\r\n${tx}`)??Promise.reject()).then(()=>c.textContent='Copied. Paste it into an email.',()=>c.textContent='Could not copy. Please try another way.');
     else if(c===d||c.matches('a,.no'))setTimeout(()=>d.close())};
   d.onclose=()=>d.remove();document.body.append(d);d.showModal()});
+// Counting visits with GoatCounter (goodbook.goatcounter.com): the page, the site that linked here, the screen width. No cookies and none of their code.
+// GoatCounter counts one person once for each page they open, so “first-visit” is also sent, once per device: that is the number of people.
+// A link such as goodbook.au/?campaign=whatsapp shows where people came from. The label is then dropped, so it is not passed on.
+{const L=location,count=(p,e)=>{try{return navigator.sendBeacon('https://goodbook.goatcounter.com/count?'+new URLSearchParams({p,t:e||document.title,r:document.referrer,s:screen.width,q:L.search,...(e&&{e:'true'}),rnd:Math.random().toString(36).slice(2,7)}))}catch{return false}},
+go=()=>{if(L.hostname==='goodbook.au'&&!navigator.webdriver){count(L.pathname);if(!GB.get('seen')&&count('first-visit','First visit on this device'))GB.put('seen',1)}
+if(/[?&]campaign=/.test(L.search))try{history.replaceState(null,'',L.pathname+L.hash)}catch{}};
+const seen=()=>{if(document.visibilityState==='visible'){document.removeEventListener('visibilitychange',seen);go()}};
+document.addEventListener('visibilitychange',seen);document.readyState==='loading'?addEventListener('DOMContentLoaded',seen,{once:true}):seen()}

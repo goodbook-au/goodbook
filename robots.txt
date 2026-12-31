@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://goodbook.au/sitemap.xml
