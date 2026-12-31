@@ -79,7 +79,7 @@ addEventListener('hashchange',load);addEventListener('pagehide',()=>on&&stop());
 <dialog id="about" aria-labelledby="ah"><div class="top"><div><h2 id="ah" tabindex="-1" autofocus>About this site</h2></div><button class="x" aria-label="Close">×</button></div>
 <p>This site lets you hear and read the whole Bible in the languages it was first written in: Greek for the New Testament, and Hebrew, with a little Aramaic, for the Old.</p>
 <p>Press play and each word lights up as it is read, with the English beneath. Tap any word for its meaning.</p>
-<p>Come back each day for a verse and a common word to learn. You do not need to know any Greek or Hebrew to begin.</p>
+<p>Come back each day for a verse and a common word to learn.</p>
 <p>Free, with no sign up. The voice is computer generated.</p></dialog>
 <script>{const d=document.getElementById('about'),b=document.getElementById('ib');if(!d.showModal)b.hidden=true;b.onclick=()=>d.showModal();d.querySelector('.x').onclick=()=>d.close();
 d.addEventListener('click',e=>{const r=d.getBoundingClientRect();if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close()})}</script>
