@@ -1,0 +1,167 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Numbers in Hebrew, read aloud</title><meta name="description" content="Hear the Book of Numbers read aloud in Hebrew and follow every word on the page, with the English beneath each verse."><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://audio.goodbook.au" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Frank+Ruhl+Libre:wght@400;500&family=Literata:opsz,wght@7..72,400;7..72,500&display=swap"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css"><script src="/site.js"></script></head><body>
+<style>
+/* --z is the reader's text size; --p is the same for the word panel, held back so the panel never covers the text */
+html{--z:1;--p:min(var(--z),1.3);scroll-padding:84px 0 170px}body{padding-bottom:130px}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar>div{max-width:1040px;margin:auto;padding:8px max(5vw,20px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.pick{display:flex;align-items:center;gap:2px}.step{width:44px;padding:0;display:grid;place-items:center}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+select{appearance:none;padding:0 32px 0 14px;background:no-repeat right 12px center/12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23808792' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E")}
+.pick select{font-weight:600}
+.tools{justify-self:end;display:flex;align-items:center;margin-right:-10px}.en,.sz{position:relative;border-radius:10px}.sz{width:44px;height:44px;display:grid;place-items:center;font-size:20px;font-weight:500;letter-spacing:-.02em}.sz i{font-style:normal;font-size:.72em}
+.en{padding:4px 10px;text-align:right;line-height:1.25;font-weight:500}.en small{display:block;padding-right:16px;background:no-repeat right center/10px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23808792' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E");font-size:14px;font-weight:400;color:var(--soft)}
+.tools select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}.tools>:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+.read{max-width:720px;margin:auto;padding:clamp(36px,7vw,72px) 20px 40px}
+.read h1{font-size:clamp(38px,7vw,56px);letter-spacing:-.035em}.read .sub{color:var(--soft);font-size:22px;margin:6px 0 40px}
+.l{margin:0 -14px 14px;padding:8px 14px 10px;border-radius:14px}.l.on{background:var(--wash)}
+.g{font-family:var(--read);word-spacing:.12em;font-size:calc(clamp(22px,3.3vw,26px)*var(--z));line-height:1.65}
+.g[dir=rtl]{font-family:var(--he);font-size:calc(clamp(28px,4.2vw,33px)*var(--z));line-height:1.7}
+.g button{display:inline;min-height:0;padding:1px 2px;border-radius:5px;line-height:inherit}
+.g .sel{box-shadow:inset 0 -2px var(--ink)}.g .now{background:var(--mark)!important;color:#14161a}
+.first{white-space:nowrap}.g [data-w]{white-space:normal;overflow-wrap:anywhere;max-width:100%}@media(max-width:360px){.first{display:inline-flex;align-items:baseline;max-width:100%}.first [data-w]{min-width:0;text-align:start}.first .vn{flex:none;margin-block:-12px}}/* a word wider than a small phone breaks rather than running off the edge */
+.g .vn{position:relative;z-index:1;color:var(--ink);padding:6px 11px 6px 2px;font-family:var(--ui);font-size:calc(24px*var(--z))}.g[dir=rtl] .vn{padding:6px 2px 6px 6px}/* a finger-sized target around the small number */.vn::after{content:"";position:absolute;inset:-8px -5px -8px -24px}.g[dir=rtl] .vn::after{inset:-8px -20px -8px -5px}.vn sup{font-size:.56em;font-weight:600;line-height:0;vertical-align:.6em}
+.e{color:var(--soft);font-size:calc(17px*var(--z));line-height:1.5;margin:4px 0 0 2px}.noen .e,.pk{display:none}
+.tapen .pk{display:inline-flex;align-items:center;color:var(--soft);font-size:calc(15px*var(--z));padding:0 12px 0 2px;margin:-4px 0 -8px;text-decoration:underline;text-underline-offset:3px}.tapen .e{display:none}.tapen .e.up{display:block}.tapen .e.up+.pk{margin-top:-6px}
+.r{font-size:.82em}
+.tip,.top{color:var(--soft);font-size:calc(16px*var(--z));margin:0 0 24px}.top{border-left:2px solid var(--line);padding-left:14px}.sub:has(~.tip:not([hidden])){margin-bottom:20px}
+.nt{font-size:calc(15px*var(--z));line-height:1.5}.nt summary{display:inline-flex;align-items:center;min-height:44px;margin:-4px 0 -8px 2px;padding-right:12px;cursor:pointer;list-style:none;text-decoration:underline;text-decoration-color:var(--soft);text-underline-offset:3px}.nt summary::-webkit-details-marker{display:none}.nt p{margin:2px 0 4px 2px}
+.skip{position:fixed;z-index:4;top:8px;left:8px;background:var(--ink);color:var(--bg);padding:0 18px}.skip:not(:focus){transform:translateY(-80px)}
+.turn{display:flex;justify-content:space-between;gap:12px;margin-top:40px}.turn button{background:var(--wash);padding:0 20px;font-weight:500}
+#dock{position:fixed;z-index:3;inset:auto 12px max(12px,env(safe-area-inset-bottom));max-width:560px;margin:auto;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shade)}
+#w{padding:16px 14px 14px 20px;display:flex;gap:12px;align-items:flex-start;justify-content:space-between;border-bottom:1px solid var(--line);line-height:1.4;font-size:calc(17px*var(--p));max-height:42vh;overflow:auto}#w[hidden]{display:none}
+#w b{font-size:calc(25px*var(--p));font-weight:500;margin-right:6px}#w small{font-size:calc(15px*var(--p));color:var(--soft);display:block;margin-top:4px}#wx,#wp{flex:none;width:44px;padding:0;display:grid;place-items:center;margin:-6px 0}#wp{margin-left:auto;background:var(--wash)}#wp svg{fill:currentColor;stroke:none}
+button{touch-action:manipulation}@media(hover:hover){.step:hover:enabled,.pick select:hover,.en:hover,.sz:hover,#sp:hover,#rp:hover,#wx:hover{background:var(--wash)}.g button:hover,.turn button:hover,#wp:hover{background:var(--line)}}
+.play{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 12px}
+#rp{flex:none;width:44px;padding:0;display:grid;place-items:center;color:var(--soft)}#rp[aria-pressed=true]{background:var(--mark)!important;color:#14161a}
+#pp{width:48px;height:48px;flex:none;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;padding:0}#pp svg{fill:currentColor;stroke:none;width:22px;height:22px}#pp .b,#pp[data-on] .a{display:none}#pp[data-on] .b{display:block}
+#ref{flex:1;margin-left:4px;text-align:left;padding:0;font-weight:600;line-height:1.25;font-variant-numeric:tabular-nums}#ref.away::after{content:"Back to this verse";display:block;font-size:14px;font-weight:400;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:560px){.bar>div{grid-template-columns:auto 1fr auto;padding-inline:16px;gap:4px}.bar .step{display:none}.pick{justify-content:center}.brand[lang=grc]{white-space:normal;width:62px;font-size:16px;line-height:1.1}}
+</style>
+<button class="skip" id="sk">Skip to player</button>
+<div class="bar"><div><a class="brand" href="/" lang="he" aria-label="Home">סֵפֶר טוֹב</a><div class="pick"><button class="step" id="pc" aria-label="Previous chapter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><select id="cs" aria-label="Book and chapter"></select><button class="step" id="nc" aria-label="Next chapter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="tools"><div class="sz"><span aria-hidden="true"><i>A</i>A</span><select id="sz" aria-label="Text size"><option value="0.88">Small</option><option value="1">Standard</option><option value="1.2">Large</option><option value="1.4">Larger</option><option value="1.55">Largest</option></select></div><div class="en"><span aria-hidden="true">English<small id="es"></small></span><select id="en" aria-label="English translation"><option value="show">Always shown</option><option value="tap">Shown when tapped</option><option value="hide">Hidden</option></select></div></div></div></div>
+<main class="read"><h1 id="t">Numbers 1</h1><p class="sub" lang="he">בְּמִדְבַּר</p><p class="tip" id="tip" hidden>Tap a verse number to listen from there, or a word for its meaning.</p><p id="s" role="status"></p><div id="v"></div>
+<div class="turn"><button id="pb">Previous chapter</button><button id="nb">Next chapter</button></div>
+<footer>
+<p>Tap a verse number to listen from that verse. Tap any Hebrew word for its meaning. The play button beside the meaning reads just that word, and the main one then carries on from there.</p>
+<p>The voice is computer generated, in the Sephardic pronunciation taught in many colleges, and will not sound like a native reader. The first meaning shown for a word is how the English translation puts it in that verse, so it may take in a neighbouring word. The dictionary meaning is below it.</p>
+<p>The English is a translation in its own right, so it will not match the Hebrew word for word.</p>
+<p>Hebrew text and parsing: original work of the <a href="https://github.com/openscriptures/morphhb">Open Scriptures Hebrew Bible</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, based on the Westminster Leningrad Codex, public domain. Chant marks are removed, a word marked by the scribes to be read differently from how it is written appears as it is read, and the parsing is reworded into plain labels. Meanings were written for this site, and some short meanings and the spelling of names come from <a href="https://github.com/STEPBible/STEPBible-Data">STEPBible</a>, Tyndale House, Cambridge, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The short o vowel and the stress of some words were checked against <a href="https://www.sefaria.org/Numbers">Miqra according to the Masorah</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA</a>. English: <a href="https://berean.bible">Berean Standard Bible</a>, public domain, with its word tables for the meaning in each verse. Sound: Kokoro voice, sharpened with <a href="https://github.com/ysharma3501/LavaSR">LavaSR</a>, both Apache 2.0.</p></footer></main>
+<div id="dock"><div id="w" hidden><div id="wt" aria-live="polite"></div><button id="wp" aria-label="Hear this word"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.500z"/></svg></button><button id="wx" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="play" role="group" aria-label="Audio"><button id="pp" aria-label="Play" disabled><svg class="a" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.500z"/></svg><svg class="b" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button><button id="ref"></button><button id="rp" aria-pressed="false" aria-label="Repeat this verse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg></button><select id="sp" aria-label="Reading speed"><option value="0.75">Slower</option><option value="1">Normal</option></select></div></div>
+<script>{
+const BOOK={"slug": "numbers", "name": "Numbers", "lang": "he", "dir": "rtl", "chapters": 36, "notes": {"1": [["1", "Note", "The divine name יְהוָה is read aloud as Adonai, “the Lord”, following the long Jewish custom that the vowel marks reflect. The chant marks have been left out so the vowels are easier to read."], ["16", "Note on written and read words", "The scribes kept one form of a word in the text here and marked another to be read aloud. This page gives the word that is read."]], "12": [["3", "Note on written and read words", "The scribes kept one form of a word in the text here and marked another to be read aloud. This page gives the word that is read."]], "14": [["36", "Note on written and read words", "The scribes kept one form of a word in the text here and marked another to be read aloud. This page gives the word that is read."]], "16": [["11", "Note on written and read words", "The scribes kept one form of a word in the text here and marked another to be read aloud. This page gives the word that is read."]], "17": [["top", "", "The verse numbers in this chapter differ from those in English Bibles. The English number is shown in brackets."]], "21": [["32", "Note on written and read words", "The scribes kept one form of a word in the text here and marked another to be read aloud. This page gives the word that is read."]], "23": [["13", "Note on written and read words", "The scribes kept one form of a word in the text here and marked another to be read aloud. This page gives the word that is read."]], "25": [["top", "", "The verse numbers in this chapter differ from those in English Bibles. The English number is shown in brackets."]], "26": [["9", "Note on written and read words", "The scribes kept one form of a word in the text here and marked another to be read aloud. This page gives the word that is read."]], "30": [["top", "", "The verse numbers in this chapter differ from those in English Bibles. The English number is shown in brackets."]], "32": [["7", "Note on written and read words", "The scribes kept one form of a word in the text here and marked another to be read aloud. This page gives the word that is read."]], "34": [["4", "Note on written and read words", "The scribes kept one form of a word in the text here and marked another to be read aloud. This page gives the word that is read."]]}},BOOKS=[["genesis", "Genesis", 50], ["exodus", "Exodus", 40], ["leviticus", "Leviticus", 27], ["numbers", "Numbers", 36], ["deuteronomy", "Deuteronomy", 34], ["joshua", "Joshua", 24], ["judges", "Judges", 21], ["ruth", "Ruth", 4], ["1-samuel", "1 Samuel", 31], ["2-samuel", "2 Samuel", 24], ["1-kings", "1 Kings", 22], ["2-kings", "2 Kings", 25], ["1-chronicles", "1 Chronicles", 29], ["2-chronicles", "2 Chronicles", 36], ["ezra", "Ezra", 10], ["nehemiah", "Nehemiah", 13], ["esther", "Esther", 10], ["job", "Job", 42], ["psalms", "Psalm", 150], ["proverbs", "Proverbs", 31], ["ecclesiastes", "Ecclesiastes", 12], ["song-of-songs", "Song of Songs", 8], ["isaiah", "Isaiah", 66], ["jeremiah", "Jeremiah", 52], ["lamentations", "Lamentations", 5], ["ezekiel", "Ezekiel", 48], ["daniel", "Daniel", 12], ["hosea", "Hosea", 14], ["joel", "Joel", 4], ["amos", "Amos", 9], ["obadiah", "Obadiah", 1], ["jonah", "Jonah", 4], ["micah", "Micah", 7], ["nahum", "Nahum", 3], ["habakkuk", "Habakkuk", 3], ["zephaniah", "Zephaniah", 3], ["haggai", "Haggai", 2], ["zechariah", "Zechariah", 14], ["malachi", "Malachi", 3], ["matthew", "Matthew", 28], ["mark", "Mark", 16], ["luke", "Luke", 24], ["john", "John", 21], ["acts", "Acts", 28], ["romans", "Romans", 16], ["1-corinthians", "1 Corinthians", 16], ["2-corinthians", "2 Corinthians", 13], ["galatians", "Galatians", 6], ["ephesians", "Ephesians", 6], ["philippians", "Philippians", 4], ["colossians", "Colossians", 4], ["1-thessalonians", "1 Thessalonians", 5], ["2-thessalonians", "2 Thessalonians", 3], ["1-timothy", "1 Timothy", 6], ["2-timothy", "2 Timothy", 4], ["titus", "Titus", 3], ["philemon", "Philemon", 1], ["hebrews", "Hebrews", 13], ["james", "James", 5], ["1-peter", "1 Peter", 5], ["2-peter", "2 Peter", 3], ["1-john", "1 John", 5], ["2-john", "2 John", 1], ["3-john", "3 John", 1], ["jude", "Jude", 1], ["revelation", "Revelation", 22]],LAST=BOOK.chapters,NOTE=BOOK.notes,$=i=>document.getElementById(i),a=new Audio(),esc=GB.esc;
+const get=k=>{try{return JSON.parse(localStorage.getItem(BOOK.slug+'-'+k))}catch{return null}},put=(k,v)=>{try{localStorage.setItem(BOOK.slug+'-'+k,JSON.stringify(v))}catch{}};
+// L: verses of this chapter. at: current verse. on: the reader wants sound. clip: the piece of audio loaded now.
+// pend: [verse, word] where Play should start, or null to carry on with the clip. held: where it was paused.
+const json=n=>'ch'+String(n).padStart(2,'0')+'.json';
+let onward=false,picked=null,L=[],ch=0,at=0,on=false,clip=null,pend=null,held=null,job=0,file='',parts=[],raf=0,lit=null,follow=true,touched=0,moved=0;
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const name=l=>l.v==='short'?'shorter ending':'verse '+l.v,ref=l=>l.v==='short'?`${BOOK.name} ${ch}, shorter ending`:`${BOOK.name} ${ch}:${l.v}`;
+const say=()=>{if(L.length)$('ref').textContent=ref(L[at])};
+const place=()=>{const v=/^\d+$/.test(L[at].v)?':'+L[at].v:'',h=`#ch-${ch}${v}`;GB.put('last',{u:`/${BOOK.slug}/${h}`,n:`${BOOK.name} ${ch}${v}`});
+try{if(location.hash!==h)history.replaceState(null,'',h)}catch{}};   // the address names the verse, so sharing the page shares the verse
+const mark=i=>{document.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));at=i;put('v'+ch,i);say();place();$('l'+i).classList.add('on')};
+const light=b=>{if(b===lit)return false;lit?.classList.remove('now');b?.classList.add('now');lit=b;return true};
+// Keep the word being read in view. After a scroll by hand, leave the page alone for a few seconds, then go back to the reading.
+const seen=e=>{const r=e.getBoundingClientRect();return r.top>64&&r.bottom<innerHeight-$('dock').offsetHeight-16};
+const show=(e,force)=>{const now=performance.now();if(!force){if(!follow&&now-touched>5000)follow=true;$('ref').classList.toggle('away',!follow&&!seen(e));if(!follow||seen(e)||now-moved<700)return}
+else{follow=true;$('ref').classList.remove('away');if(seen(e))return}
+moved=now;const v=$('l'+at),fits=v.offsetHeight<innerHeight-$('dock').offsetHeight-110;(fits?v:e).scrollIntoView({block:fits?'center':'start',behavior:calm.matches||Math.abs(e.getBoundingClientRect().top)>innerHeight*2?'auto':'smooth'})};
+// Each verse is its own small file, cut by pages.py, and plays from its beginning. iPhones are unreliable at jumping about in one long file
+// and at reporting where they are in it, so nothing here ever asks for a jump. The mp3 is 128 kbit/s: 16000 bytes a second in 384 byte frames.
+// The next verses are also fetched into memory, for a smooth join and for starting part way through a verse.
+// The words come from this site; the sound comes from its own store (upload.py sends it there). The preview on this PC plays its own copy, so new sound stays private until it is published. Every sound request asks for the same permission
+// (crossOrigin), so a copy the browser has already saved always suits both the player and fetch.
+const DATA='a2/',SOUND=location.hostname==='localhost'?DATA:`https://audio.goodbook.au/${BOOK.slug}/${DATA}`,SEC=16000,FRAME=384,cut=t=>Math.max(0,Math.floor(t*SEC/FRAME))*FRAME,head=i=>cut(L[i].t[0]-.07),tail=i=>cut(i+1<L.length?L[i+1].t[0]-.1:L[i].end+.4),REV=BOOK.rev?'?'+BOOK.rev:'',link=i=>`${SOUND}v/${file}-${String(i+1).padStart(3,'0')}.mp3${REV}`;   // rev goes up when a finished book's sound is remade, so no browser mixes old sound with new times
+a.crossOrigin='anonymous';
+let memory=true;   // false once this browser refuses to play audio from memory
+const grab=i=>{if(!memory||i>=L.length)return Promise.resolve();if(parts[i])return parts[i].wait;const p=parts[i]={buf:null},mine=parts;
+p.wait=(async()=>{try{const r=await fetch(link(i));if(!r.ok)throw Error(r.status);p.buf=await r.arrayBuffer()}catch(e){delete mine[i];throw e}})();p.wait.catch(()=>{});return p.wait};
+const ui=()=>{if(on)$('pp').dataset.on='';else delete $('pp').dataset.on;$('pp').ariaLabel=on?'Pause':'Play'};
+// The clock. Uses the player's position, but if that stops moving while sound is playing, counts the time itself.
+let running=false,seenC=0,seenAt=0,stirred=false,peak=0,rest=0;
+const began=()=>{if(!on||!clip||running)return;running=true;rest=peak;seenC=a.currentTime;seenAt=performance.now();say();tick()};
+const pos=()=>{const c=a.currentTime,now=performance.now();if(c!==seenC){seenC=c;seenAt=now;stirred=true}
+const idle=(now-seenAt)/1000;return peak=Math.max(peak,stirred?c+(running?idle*a.playbackRate:0):running&&idle>.4?rest+idle*a.playbackRate:c)};
+const paint=()=>{if(!on||!clip||!running)return;const p=pos();if(p>clip.secs+.6)return next();   // in case the phone never says the clip ended
+const t=clip.base+p+.03,l=L[clip.i];let k=-1;if(t<=l.end+.03)while(k+1<l.t.length&&t>=l.t[k+1])k++;if(clip.one)k=clip.j;
+if((light(k<0?null:$('l'+clip.i).querySelector(`[data-w="${clip.i},${k}"]`))||!follow)&&lit)show(lit)};
+const tick=()=>{cancelAnimationFrame(raf);paint();if(on)raf=requestAnimationFrame(tick)};
+const stop=()=>{on=running=false;job++;a.pause();cancelAnimationFrame(raf);if(clip?.one)pend=[clip.i,clip.j];held=[at,pend,lit];$('ref').classList.remove('away');ui();say()};
+const fail=m=>{const e=pend||[at,0];stop();pend=e;held=[at,pend,lit];$('ref').textContent=m};   // Play will try the same place again
+const sound=()=>{const id=job;a.defaultPlaybackRate=a.playbackRate=+$('sp').value;a.play().then(()=>{if(id===job)began()},e=>{if(id===job&&on&&e.name!=='AbortError'&&!(e.name==='NotSupportedError'&&refused()))fail(e.name==='NotAllowedError'?'Tap play to listen.':'The audio could not play. Tap play to try again.')})};
+const start=(i,j,tapped,one)=>{job++;const old=clip?.url,b=parts[i]?.buf;on=true;running=false;pend=null;peak=0;stirred=false;mark(i);ui();
+if(one)clip={i,j,one,base:0,secs:5};   // a word's own recording; it stops when the file ends
+else if(memory&&b&&(j||!tapped)){const off=j?Math.max(0,cut(L[i].t[j]-.07)-head(i)):0,c=b.slice(off);clip={i,j,base:(head(i)+off)/SEC,secs:c.byteLength/SEC,url:URL.createObjectURL(new Blob([c],{type:'audio/mpeg'}))}}
+else clip={i,j:0,base:head(i)/SEC,secs:(tail(i)-head(i))/SEC};
+a.src=clip.url||(one?alone(i,j):link(i));if(old)URL.revokeObjectURL(old);sound();grab(i+1);grab(i+2);if(i>L.length-4&&ch<LAST){fetch(DATA+json(ch+1));fetch(`${SOUND}v/${json(ch+1).slice(0,-5)}-001.mp3${REV}`).catch(()=>{})}};   // have the next chapter ready
+// One word on its own, from its own small file. Play then carries on from that word.
+const alone=(i,j)=>`${SOUND}w/${L[i].s[j]}.mp3`,single=(i,j)=>{const b=$('l'+i).querySelector(`[data-w="${i},${j}"]`);if(on)stop();start(i,j,false,true);light(b);show(b,true)};
+const refused=()=>{if(!clip?.url)return false;memory=false;start(clip.i,0,true);return true};
+const again=()=>$('rp').ariaPressed==='true';
+const next=()=>{if(clip.one)return stop();const i=again()?clip.i:clip.i+1;if(i<L.length)return start(i,0);light(null);mark(0);pend=[0,0];stop();
+if(ch<LAST){onward=true;go(ch+1)}};   // carry on into the next chapter
+const from=(i,j)=>{if(!L.length)return;const b=$('l'+i).querySelector(`[data-w="${i},${j}"]`);start(i,j,true);light(b);show(b,true)};
+a.onwaiting=()=>{if(on&&!running)$('ref').textContent='Loading audio…'};a.onplaying=began;a.ontimeupdate=paint;a.onended=()=>{if(on&&clip&&running)next()};
+a.onpause=()=>{if(on&&running&&!a.ended)stop()};   // a call, or headphones taken out
+a.onplay=()=>{if(!on&&clip&&!pend){on=true;ui()}};   // the lock screen's own play button
+a.onerror=()=>{if(on&&clip&&!refused()){pend=[clip.i,0];fail('The audio could not play. Tap play to try again.')}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on)tick()});
+for(const n of['touchmove','wheel'])addEventListener(n,()=>{follow=false;touched=performance.now()},{passive:true});
+// While paused, Play starts from the verse on screen: scrolling away picks the first verse in view, scrolling back returns to the exact word.
+const near=i=>{const r=$('l'+i).getBoundingClientRect();return r.bottom>110&&r.top<innerHeight-$('dock').offsetHeight-60};
+const roam=()=>{if(follow)return;touched=performance.now();if(on||!L.length)return;
+if(held&&near(held[0])){if(at!==held[0]||lit!==held[2]){mark(held[0]);light(held[2]);pend=held[1]}return}
+if(near(at))return;let i=0;while(i<L.length-1&&$('l'+i).getBoundingClientRect().top<60)i++;light(null);mark(i);pend=[i,0];grab(i)};
+let due=0;addEventListener('scroll',()=>{if(!due)due=requestAnimationFrame(()=>{due=0;roam()})},{passive:true});
+$('ref').onclick=()=>{if(!L.length)return;show(lit||$('l'+at),true);if($('ref').matches(':focus-visible'))$('l'+at).querySelector('.vn').focus({preventScroll:true})};   // keyboard users land back in the text
+$('sk').onclick=()=>$('pp').focus();
+$('tip').hidden=!!GB.get('tapped');   // stays until the next visit, so the text does not jump
+$('pp').onclick=()=>{if(on)return stop();if(!L.length)return;if(clip&&!pend){on=true;ui();mark(at);sound();tick()}else start(...(pend||[at,0]),true);show(lit||$('l'+at),true)};
+$('rp').onclick=()=>{const v=!again();$('rp').ariaPressed=v};
+$('sp').onchange=()=>{a.playbackRate=+$('sp').value;GB.put('speed',$('sp').value)};
+const word=(i,j,b)=>{picked=[i,j];grab(i);fetch(alone(i,j)).catch(()=>{});const w=L[i].w[j],h=w[4]??GB.hint(w[2]),q=L[i].c?.[j],c=q&&q!=='-'?q:'';   // c: what the word means in this verse, where the translation has a word for it
+document.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+$('wt').innerHTML=`<b lang="${BOOK.lang}">${esc(w[0].replace(/[(),.;·—⟦⟧׃־]/g,''))}</b> ${esc(c||w[3])}${c?`<small>Dictionary: <span lang="${BOOK.lang}">${esc(w[1])}</span>, ${esc(w[3])}</small>`:''}<small>${c?'':`from <span lang="${BOOK.lang}">${esc(w[1])}</span>: `}${esc(w[2][0].toUpperCase()===w[2][0]||!c?w[2]:w[2][0].toUpperCase()+w[2].slice(1))}${h?'. '+esc(h):''}</small>`;$('w').hidden=false};
+const shut=()=>{$('w').hidden=true;document.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'))};
+$('wx').onclick=shut;$('wp').onclick=()=>single(...picked);addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
+$('v').onclick=e=>{const p=e.target.closest('[data-p]'),b=e.target.closest('[data-w]');if(p||b)GB.put('tapped',1);
+const k=e.target.closest('.pk');if(k){const up=k.previousElementSibling.classList.toggle('up');k.ariaExpanded=up;k.textContent=up?'Hide English':'Show English'}
+if(p)from(+p.dataset.p,0);
+if(b){const[i,j]=b.dataset.w.split(',').map(Number);word(i,j,b)}};
+// For the feedback email (site.js). Not the current verse: scrolling down to the link changes that. The last verse played is the likelier one.
+GB.where=()=>[`Chapter: ${BOOK.name} ${ch}`,...(clip&&L[clip.i]?[`Last verse played: ${ref(L[clip.i])}`]:[]),...(picked&&!$('w').hidden?[`Word tapped: ${L[picked[0]].w[picked[1]][0]} (${ref(L[picked[0]])})`]:[])];
+const go=n=>{if(n>=1&&n<=LAST)location.hash='ch-'+n};
+$('cs').innerHTML=BOOKS.map(([s,n,c])=>`<optgroup label="${n}">${Array.from({length:c},(_,i)=>`<option value="${s===BOOK.slug?i+1:`/${s}/#ch-${i+1}`}">${n} ${i+1}</option>`).join('')}</optgroup>`).join('');
+$('cs').onchange=()=>{const v=$('cs').value;if(v[0]==='/'){location.href=v;$('cs').value=ch}else go(+v)};$('pc').onclick=$('pb').onclick=()=>go(ch-1);$('nc').onclick=$('nb').onclick=()=>go(ch+1);
+const load=async()=>{const m=/^#ch-(\d+)(?::(\d+))?$/.exec(location.hash),n=Math.min(LAST,Math.max(1,m?+m[1]:get('ch')||1)),want=()=>m?.[2]?L.findIndex(l=>String(l.v)===m[2]):-1,play=onward;onward=false;
+if(n===ch){const i=want();if(i>=0){stop();light(null);mark(i);pend=[i,0];show($('l'+i),true)}return}
+stop();shut();ch=n;L=[];parts=[];clip=pend=lit=null;follow=true;put('ch',n);const f=json(n).slice(0,-5);
+$('t').textContent=BOOK.name+' '+n;$('cs').value=n;$('pc').disabled=n===1;$('nc').disabled=n===LAST;$('pb').hidden=n===1;$('nb').hidden=n===LAST;
+$('v').innerHTML='';$('pp').disabled=true;$('ref').textContent='';$('s').textContent='Loading the text…';file=f;
+try{const r=await fetch(DATA+f+'.json');if(!r.ok)throw 0;const d=await r.json();if(ch!==n)return;L=d;
+const sp=w=>w[0].endsWith('־')?'':' ';   // words joined by a maqqef stay together
+const W=(i,j,w)=>`<button data-w="${i},${j}">${esc(w[0])}</button>`;
+// Notes are [verse they sit under, or 'top' for the whole chapter; label; text]
+const ns=NOTE[n]||[],nt=v=>ns.filter(x=>x[0]===String(v)).map(x=>`<details class="nt"><summary>${x[1]}</summary><p>${x[2]}</p></details>`).join('');
+$('v').innerHTML=ns.filter(x=>x[0]==='top').map(x=>`<p class="top">${x[2]}</p>`).join('')+L.map((l,i)=>`<div class="l" id="l${i}"><div class="g" lang="${BOOK.lang}" dir="${BOOK.dir}"><span class="first"><button class="vn" lang="en" data-p="${i}" aria-label="Listen from ${name(l)}"><sup>${l.v==='short'?'Shorter ending':l.v}</sup></button>${W(i,0,l.w[0])}</span>${sp(l.w[0])}${l.w.slice(1).map((w,j)=>W(i,j+1,w)+sp(w)).join('')}</div><p class="e">${l.r?`<span class="r">(${l.r})</span> `:''}${esc(l.e)}</p><button class="pk" aria-expanded="false">Show English</button>${nt(l.v)}</div>`).join('');
+$('s').textContent='';const i=want();at=play?0:i>=0?i:Math.min(get('v'+n)||0,L.length-1);if(at)$('l'+at).scrollIntoView({block:'center'});if(i>=0)mark(at);else place();
+if(at)requestAnimationFrame(()=>document.fonts.ready.then(()=>{if(ch===n&&follow&&!on)$('l'+at).scrollIntoView({block:'center'})}));   // the fonts can arrive late and move the text
+pend=[at,0];held=[at,pend,null];say();grab(at);$('pp').disabled=false;if(play)start(0,0)
+}catch(e){if(ch===n){$('s').textContent='This chapter could not load. Check your connection and refresh the page.'}}};
+const english=v=>{$('en').value=v;$('es').textContent={show:'Shown',tap:'On tap',hide:'Hidden'}[v];document.body.classList.toggle('noen',v==='hide');document.body.classList.toggle('tapen',v==='tap')};
+const was=GB.get('english');english(['tap','hide'].includes(was)?was:was===false?'hide':'show');$('en').onchange=()=>{english($('en').value);GB.put('english',$('en').value)};
+// Text size, for every book. The line being read, or the first verse in view, stays where it is on the screen while the text around it changes.
+const size=v=>{$('sz').value=v;document.documentElement.style.setProperty('--z',v)};
+if([...$('sz').options].some(o=>o.value===GB.get('size')))size(GB.get('size'));else $('sz').value='1';
+$('sz').onchange=()=>{const v=$('sz').value,e=lit&&seen(lit)?lit:$('l'+at)&&near(at)?$('l'+at):[...document.querySelectorAll('.l')].find(x=>x.getBoundingClientRect().bottom>110),y=e?.getBoundingClientRect().top;
+size(v);GB.put('size',v);if(e)scrollBy({top:e.getBoundingClientRect().top-y,behavior:'instant'})};
+if(GB.get('speed')==='1')$('sp').value='1';
+// Add ?check to the address to see what the phone's player reports, for finding faults on phones that cannot be tested here.
+if(/[?&]check\b/.test(location.search)){const o=document.createElement('pre'),ev=[];o.style.cssText='margin:0;padding:8px 14px;font:12px/1.35 monospace;white-space:pre-wrap';$('dock').prepend(o);
+for(const n of['play','playing','pause','ended','waiting','stalled','error'])a.addEventListener(n,()=>{ev.push(n);ev.splice(0,ev.length-6)});
+window.CHECK=()=>({i:clip?.i,base:clip?.base,ct:a.currentTime});
+setInterval(()=>o.textContent=`v5 on ${on} run ${running} clip ${clip?clip.i+1+' '+clip.secs.toFixed(1)+'s '+(clip.url?'memory':'file'):'-'}\nphone ${a.currentTime.toFixed(2)} ours ${peak.toFixed(2)} moved ${stirred} rate ${a.playbackRate}\nready ${a.readyState} paused ${a.paused} err ${a.error?.code??'-'} word ${lit?.dataset.w??'-'}\n${ev.join(' ')}`,300)}
+addEventListener('hashchange',()=>{if(!new RegExp(`^#ch-${ch}(:|$)`).test(location.hash))scrollTo(0,0);load()});load();
+}</script>
+</body></html>
