@@ -6,6 +6,8 @@ const GB={
   // English with each phrase tied to its original words. k: [start, end, word, other words that share it]. p: what comes before the word number in data-w.
   eng(e,k,p){let o='',at=0;for(const[s,t,...w]of k||[]){o+=this.esc(e.slice(at,s))+`<span data-e="${w.map(i=>p+i).join(' ')}">${this.esc(e.slice(s,t))}</span>`;at=t}return o+this.esc(e.slice(at))},
   pair(b,c){document.querySelectorAll('[data-e].'+c).forEach(x=>x.classList.remove(c));b?.closest('.l,.dq').querySelectorAll(`[data-e~="${b.dataset.w}"]`).forEach(x=>x.classList.add(c))},   // the English of one original word
+  // Two original words behind one English phrase, such as “you do not believe”: each has its own part, and this line gives the whole.
+  whole(l,j,lang){const n=l.whole?.find(x=>x[0].includes(j));return n?`<small>With ${n[0].filter(i=>i!==j).map(i=>`<span lang="${lang}">${this.esc(l.w[i][0].replace(/[(),.;·—⟦⟧׃־]/g,''))}</span>`).join(' ')}: “${this.esc(n[1])}”</small>`:''},
   hint(p){
     const a=p.split(' '),o=[],T={present:'Present: action seen as going on.',imperfect:'Imperfect: going on or repeated in the past.',future:'Future: will happen.',aorist:'Aorist: the action as a whole.',perfect:'Perfect: done, with a lasting result.',pluperfect:'Pluperfect: already done at a past time.'},
     M={imperative:'Imperative: a command or request.',subjunctive:'Subjunctive: may or might.',infinitive:'Infinitive: “to” do it.',participle:'Participle: “-ing”, describing someone or something.',optative:'Optative: a wish.'},
