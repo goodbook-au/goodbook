@@ -1,7 +1,7 @@
-/* White page, black text, and one colour: the highlighter that marks the word being read. */
-:root{color-scheme:light dark;--bg:#fff;--ink:#14161a;--soft:#5a616c;--line:#e3e5e9;--wash:#f4f5f7;--mark:#ffe05c;--card:#fff;--shade:0 8px 30px #14161a24;
+/* White page, black original text, blue English, and a yellow highlighter on the word being read. */
+:root{color-scheme:light dark;--bg:#fff;--ink:#14161a;--soft:#5a616c;--line:#e3e5e9;--wash:#eef6fd;--eng:#1f6aa5;--mark:#ffe05c;--card:#fff;--shade:0 8px 30px #14161a24;
 --ui:"Figtree",system-ui,sans-serif;--read:"Literata","Gentium Book Plus",Georgia,serif;--he:"Frank Ruhl Libre","SBL Hebrew","Times New Roman",serif}
-@media(prefers-color-scheme:dark){:root{--bg:#121417;--ink:#eceef1;--soft:#a0a7b2;--line:#2b2f36;--wash:#1c1f24;--mark:#ffd83d;--card:#1c1f24;--shade:0 8px 30px #0009}}
+@media(prefers-color-scheme:dark){:root{--bg:#121417;--ink:#eceef1;--soft:#a0a7b2;--line:#2b2f36;--wash:#17222d;--eng:#8ec3ee;--mark:#ffd83d;--card:#1c1f24;--shade:0 8px 30px #0009}}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--ui)}
@@ -18,3 +18,9 @@ select option,select optgroup{background:var(--card);color:var(--ink)}
 .fbd h2{font-size:22px;outline:0}.fbd p{margin:8px 0 16px;color:var(--soft)}.fbd a,.fbd button{display:flex;align-items:center;width:100%;min-height:48px;padding:0 16px;margin-top:8px;border-radius:10px;background:var(--wash);font-weight:500;text-decoration:none}.fbd .no{background:none;justify-content:center}
 @media(hover:hover){.fbd a:hover,.fbd button:hover{background:var(--line)}}
 footer{border-top:1px solid var(--line);margin-top:72px;padding-block:24px 48px;color:var(--soft);font-size:15px}
+/* English tied to the original: softer than the yellow on the word being read. --q: how a word sounds, under it, when switched on */
+[data-e]{border-radius:4px;cursor:pointer}[data-e].now{background:#ffe05c70;color:var(--ink)}[data-e].sel{color:var(--ink);box-shadow:inset 0 -2px var(--ink)}
+@media(prefers-color-scheme:dark){[data-e].now{background:#ffe05c40}}@media(hover:hover){[data-e]:hover{background:var(--line)}[data-e].now:hover{background:#ffe05c70}}
+.say [data-q]{display:inline-flex!important;flex-direction:column;align-items:center;vertical-align:baseline;line-height:1.35!important;margin-bottom:6px}
+.say [data-q]::after{content:attr(data-q);font:400 calc(14px*var(--z,1))/1.3 var(--ui);letter-spacing:0;word-spacing:0;direction:ltr;unicode-bidi:isolate;color:var(--soft)}.say .now::after{color:#14161a}
+.snd{color:var(--ink);font-weight:500;white-space:nowrap}
