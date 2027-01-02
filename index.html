@@ -31,7 +31,7 @@ addEventListener('scroll',()=>{const n=Math.max(0,scrollY),end=n+innerHeight>h.s
 </section>
 <a class="go" id="cont" hidden><span><small>Continue reading</small><span></span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
 <button class="go" id="all" aria-haspopup="dialog"><span>Choose a book<small>All 66 books, in Greek and Hebrew</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></main>
-<footer><p>Free, with no sign up. The voice is computer generated. Sources are credited in each book.</p><p class="fb"><button>Report a problem or suggest something</button></p></footer></div>
+<footer><p>Free, with no sign up. The voice is computer generated. Sources are credited in each book.</p><p class="fb"><button>Report a problem or suggest something</button></p><p><a href="/privacy/">Privacy</a></p></footer></div>
 <script>{   // Verse of the day. One small file a day, made by daycards.py from the books' own text and sound times.
 const YEARS=[2027],$=i=>document.getElementById(i),esc=GB.esc,box=$('day'),a=new Audio();a.crossOrigin='anonymous';a.preload='none';
 const two=n=>String(n).padStart(2,'0'),today=()=>{const d=new Date();return`${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}`},asked=()=>/^#(\d{4}-\d\d-\d\d)$/.exec(location.hash)?.[1];
