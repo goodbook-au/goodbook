@@ -4,6 +4,7 @@
 .ib{flex:none;width:44px;height:44px;padding:0;margin-right:-10px;display:grid;place-items:center}.ib svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}#about p{margin:0 0 12px;line-height:1.5}#about p:last-child{margin:0;color:var(--soft)}@media(hover:hover){.ib:hover{background:var(--wash)}}
 
 .hi{padding-block:clamp(20px,5vw,48px) 18px}.hi h1{font-size:clamp(36px,6vw,52px);letter-spacing:-.035em;line-height:1.05}.hi p{margin:6px 0 0;color:var(--soft);font-size:18px}.hi p[hidden]{display:none}
+.dn{display:flex;align-items:center;min-height:44px}.dn[hidden],.dn [hidden]{display:none}.dn p{margin:0;flex:1}.dn button{min-width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:12px;touch-action:manipulation}.dn #td{padding-inline:8px;font-weight:600;font-size:16px}.dn button:disabled{opacity:.25}.dn #nx{margin-right:-12px}.dn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}@media(hover:hover){.dn button:enabled:hover{background:var(--wash)}}
 .go{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:66px;margin-top:10px;padding:11px 18px;border-radius:16px;background:var(--wash);text-align:left;text-decoration:none;font-weight:600;line-height:1.35}.go[hidden]{display:none}.go small{display:block;font-size:15px;font-weight:400;color:var(--soft)}.go svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 dialog{width:min(480px,calc(100vw - 32px));max-height:min(640px,86vh);padding:20px;border:0;border-radius:20px;background:var(--card);color:var(--ink);box-shadow:var(--shade);overscroll-behavior:contain}dialog::backdrop{background:#0006}
 .top{display:flex;align-items:start;gap:12px;margin-bottom:16px}.top div{flex:1}.top h2{font-size:24px;outline:0}.top p{margin:4px 0 0;color:var(--soft);font-size:18px}
@@ -25,7 +26,7 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}body:has(#dock){pad
 <script>{const h=document.documentElement,b=document.querySelector('.tabs a+a'),l=GB.get('last');let y=scrollY;if(!b.hasAttribute('aria-current')&&l&&/^\/[\w-]+\/#ch-\d+(:\d+)?$/.test(l.u))b.href=l.u;else b.onclick=e=>{e.preventDefault();const s=document.getElementById('cs');s?s.click():GB.books()};   // while reading, or with nothing read yet, “Bible” opens the books
 addEventListener('scroll',()=>{const n=Math.max(0,scrollY),end=n+innerHeight>h.scrollHeight-40;if(Math.abs(n-y)<8&&!end)return;h.classList.toggle('down',n>y&&n>80&&!end);y=n},{passive:true})}</script>
 <div class="wrap"><header><a class="brand" href="/" aria-label="Home">goodbook.au</a><button class="ib" id="ib" aria-label="About this site" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.500M12 7.500v.01"/></svg></button></header>
-<main><div class="hi"><h1 id="dh">Hear the Bible in its original language</h1><p id="dd" hidden></p><p id="new" hidden>Hear the Bible in Greek and Hebrew. Press play, or tap any word for its meaning.</p></div>
+<main><div class="hi"><h1 id="dh">Hear the Bible in its original language</h1><div class="dn" id="dn" hidden><p id="dd" aria-live="polite"></p><button id="pv" aria-label="The day before"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="td" hidden>Today</button><button id="nx" aria-label="The day after"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div><p id="new" hidden>Hear the Bible in Greek and Hebrew. Press play, or tap any word for its meaning.</p></div>
 <section class="day" id="day" aria-labelledby="dh" hidden>
 <div id="dv" aria-live="off"></div>
 </section>
@@ -34,7 +35,8 @@ addEventListener('scroll',()=>{const n=Math.max(0,scrollY),end=n+innerHeight>h.s
 <footer><p>Free, with no sign up. The voice is computer generated. Sources are credited in each book.</p><p class="fb"><button>Report a problem or suggest something</button></p><p><a href="/privacy/">Privacy</a></p></footer></div>
 <script>{   // Verse of the day. One small file a day, made by daycards.py from the books' own text and sound times.
 const YEARS=[2027],$=i=>document.getElementById(i),esc=GB.esc,box=$('day'),a=new Audio();a.crossOrigin='anonymous';a.preload='none';
-const two=n=>String(n).padStart(2,'0'),today=()=>{const d=new Date();return`${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}`},asked=()=>/^#(\d{4}-\d\d-\d\d)$/.exec(location.hash)?.[1];
+const two=n=>String(n).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}`,today=()=>iso(new Date()),near=(d,n)=>iso(new Date(+d.slice(0,4),d.slice(5,7)-1,+d.slice(8)+n)),
+asked=()=>{const d=/^#(\d{4}-\d\d-\d\d)$/.exec(location.hash)?.[1];return d<today()?d:null};   // days gone by can be opened, days to come cannot
 const bare=s=>s.replace(/[(),.;·—⟦⟧׃־]/g,'');
 let D=null,day='',cur=null,on=false,job=0,raf=0,lit=null,run=false,last=0,lastAt=0,stirred=false,peak=0;
 document.documentElement.style.setProperty('--z',GB.get('size')||1);document.documentElement.style.setProperty('--ze',GB.get('esize')||GB.get('size')||1);document.body.classList.toggle('say',!!GB.get('say'));   // both are set in the reader
@@ -56,20 +58,22 @@ a.onplaying=began;a.onended=()=>{if(on&&run)done()};a.onerror=()=>{if(on)oops()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(on)tick();else if(!asked()&&day!==today())load()});   // a page left open overnight moves on to the new day
 const L={g:['greek','grc','ltr','Greek'],h:['hebrew','he','rtl','Hebrew']};
 const about=(k,x)=>{const d=x.d;
-return`Today’s word: <b lang="${L[k][1]}">${esc(d.w)}</b> ${esc(d.m)}`};
+return`${day===today()?'Today’s word':'Word of the day'}: <b lang="${L[k][1]}">${esc(d.w)}</b> ${esc(d.m)}`};
 const tell=(k,x,j)=>{const w=x.w[j],c=w[5],h=w[4]??GB.hint(w[2]);return`<b lang="${L[k][1]}">${esc(bare(w[0]))}</b> ${esc(c||w[3])}${GB.whole(x,j,L[k][1])}${x.q?`<small>Sounds like: <span class="snd">${esc(x.q[j])}</span></small>`:''}${c?`<small>Dictionary: <span lang="${L[k][1]}">${esc(w[1])}</span>, ${esc(w[3])}</small>`:''}<small>${c?'':`from <span lang="${L[k][1]}">${esc(w[1])}</span>: `}${esc(w[2])}${h?'. '+esc(h):''}</small>`};
 const draw=()=>{
 $('dv').innerHTML=['g','h'].map(k=>{const x=D[k],r=`${x.n} ${x.c}:${x.v}`;return`<div class="dq"><div class="dg" lang="${L[k][1]}" dir="${L[k][2]}">${x.w.map((w,j)=>`<button data-w="${k},${j}"${x.q?` data-q="${esc(x.q[j])}"`:''}${x.d.j===j?' class="wd"':''}>${esc(w[0])}</button>${w[0].endsWith('־')?'':' '}`).join('')}</div><p class="de">${GB.eng(x.e,x.k,k+',')}</p>
 <div class="dp"><button class="pb" data-k="${k}" data-r="${esc(r)} in ${L[k][3]}"><svg class="a" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.500z"/></svg><svg class="b" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button><div><a href="/${x.b}/#ch-${x.c}:${x.v}" aria-label="Read ${esc(r)} in its chapter">${esc(r)}</a>${x.r?`<span class="dr">${esc(x.r)} in English</span>`:''}<span role="status" data-n="${k}"></span><div class="dw" data-a="${k}" aria-live="polite">${about(k,x)}</div></div></div></div>`}).join('');ui()};
-let turn=0;const load=async()=>{const d=asked()||today(),me=++turn;if(!YEARS.includes(+d.slice(0,4))){box.hidden=true;return}
+let turn=0;const load=async w=>{const d=w||asked()||today(),me=++turn;if(!YEARS.includes(+d.slice(0,4))){box.hidden=true;return}
 try{const r=await fetch(`/daily/${d.slice(0,4)}/${d.slice(5,7)+d.slice(8)}.json`);if(!r.ok)throw 0;const j=await r.json();if(me!==turn)return;done();D={g:j.greek,h:j.hebrew};day=d;
-$('dd').textContent=new Date(+d.slice(0,4),d.slice(5,7)-1,+d.slice(8)).toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'});$('dh').textContent=d===today()?'Today':'Verses of the day';$('dd').hidden=false;draw();box.hidden=false}catch{if(!D)box.hidden=true}};
+$('dd').textContent=new Date(+d.slice(0,4),d.slice(5,7)-1,+d.slice(8)).toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'});const n=today();$('dh').textContent=d===n?'Today':d===near(n,-1)?'Yesterday':'Verses of the day';$('dn').hidden=false;$('nx').disabled=d>=n;$('pv').disabled=!YEARS.includes(+near(d,-1).slice(0,4));$('td').hidden=d>=near(n,-1);
+if(w)history.replaceState(null,'',d===n?'/':'#'+d);draw();box.hidden=false}catch{if(!D)box.hidden=true}};
 $('dv').onclick=e=>{const p=e.target.closest('.pb'),t=e.target.closest('[data-e]'),b=t?$('dv').querySelector(`[data-w="${t.dataset.e.split(' ')[0]}"]`):e.target.closest('[data-w]');if(p){$('dv').querySelectorAll('[data-n]').forEach(x=>x.textContent='');return play(p.dataset.k)}
 if(b){const[k,j]=b.dataset.w.split(','),was=b.classList.contains('sel'),o=b.closest('.dq');o.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));   // a second tap brings the word of the day back
 if(!was){b.classList.add('sel');GB.pair(b,'sel')}const q=o.querySelector('.dw');q.classList.toggle('full',!was);q.innerHTML=was?about(k,D[k]):tell(k,D[k],+j)}};
 {const l=GB.get('last'),c=$('cont');if(l&&/^\/[\w-]+\/#ch-\d+(:\d+)?$/.test(l.u)){c.href=l.u;c.querySelector('span span').textContent=l.n;c.hidden=false}else $('new').hidden=false;
 $('all').onclick=()=>GB.books()}
-addEventListener('hashchange',load);addEventListener('pagehide',()=>on&&stop());load()}</script>
+$('pv').onclick=()=>load(near(day,-1));$('nx').onclick=()=>day<today()&&load(near(day,1));$('td').onclick=()=>load(today());
+addEventListener('hashchange',()=>load());addEventListener('pagehide',()=>on&&stop());load()}</script>
 <dialog id="about" aria-labelledby="ah"><div class="top"><div><h2 id="ah" tabindex="-1" autofocus>About this site</h2></div><button class="x" aria-label="Close">×</button></div>
 <p>This site lets you hear and read the whole Bible in the languages it was first written in: Greek for the New Testament, and Hebrew, with a little Aramaic, for the Old.</p>
 <p>Press play and each word lights up as it is read, with its English beneath. Tap any word for its meaning, or tap the English to find the word behind it.</p>
